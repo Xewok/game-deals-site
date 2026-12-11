@@ -717,8 +717,9 @@
   }
 
 
-/* ================= ШАПКА v2 =================
-   красный фон, крупные скругления, снег, ёлочный зелёный
+/* ================= ШАПКА v3 =================
+   красный фон, скругления, снег на блоках, гирлянда,
+   переливающийся ёлочный зелёный, свой выпадающий список
    ============================================ */
 :root{
   --tree:#0f5c34;
@@ -728,10 +729,10 @@
   --hdr-3:#4e0b18;
 }
 
-/* ---- сам блок ---- */
+/* ---------- сам блок ---------- */
 .top{
   position:relative; overflow:hidden; isolation:isolate;
-  margin:0 0 28px; padding:26px 30px 24px;
+  margin:0 0 28px; padding:26px 30px 30px;
   border-radius:36px;
   background:
     radial-gradient(120% 130% at 85% -20%, rgba(255,120,140,.45) 0%, transparent 55%),
@@ -743,67 +744,116 @@
     0 -40px 90px -50px rgba(120,0,20,.9) inset;
   transform:none;
 }
-/* снежная шапка-нарост снизу вместо сосулек */
+/* сугроб по нижней кромке */
 .top::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:14px;
-  background-image:radial-gradient(circle at 9px 14px, rgba(255,255,255,.22) 9px, transparent 9.6px);
-  background-size:18px 14px; background-repeat:repeat-x;
-  opacity:.55; pointer-events:none; z-index:1;
+  content:""; position:absolute; left:0; right:0; bottom:0; height:16px; z-index:1;
+  background-image:
+    radial-gradient(circle at 9px 16px, rgba(255,255,255,.26) 8px, transparent 8.8px),
+    radial-gradient(circle at 17px 16px, rgba(255,255,255,.14) 12px, transparent 12.8px);
+  background-size:20px 16px, 47px 16px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.9; pointer-events:none;
 }
 
-/* ---- снег ---- */
+/* ---------- падающий снег ---------- */
 .hsnow{
-  position:absolute; inset:-140px -60px; z-index:0; pointer-events:none;
+  position:absolute; inset:-160px -60px; z-index:0; pointer-events:none;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.9) 1.7px, transparent 2px),
-    radial-gradient(circle, rgba(255,255,255,.55) 1.1px, transparent 1.4px),
-    radial-gradient(circle, rgba(255,255,255,.35) 2.4px, transparent 2.8px);
+    radial-gradient(circle, rgba(255,255,255,.95) 2.6px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.75) 1.7px, transparent 2.1px),
+    radial-gradient(circle, rgba(255,255,255,.5) 3.4px, transparent 4px);
   background-size:210px 210px, 130px 130px, 300px 300px;
   animation:snowfall 26s linear infinite;
-  opacity:.75;
+  opacity:.9;
+  filter:blur(.2px);
 }
 .hsnow::after{
   content:""; position:absolute; inset:0;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.7) 1.2px, transparent 1.5px),
-    radial-gradient(circle, rgba(255,255,255,.4) 1.9px, transparent 2.3px);
+    radial-gradient(circle, rgba(255,255,255,.85) 1.9px, transparent 2.3px),
+    radial-gradient(circle, rgba(255,255,255,.55) 2.7px, transparent 3.2px);
   background-size:150px 150px, 240px 240px;
   animation:snowfall 40s linear infinite reverse;
-  opacity:.55;
+  opacity:.7;
 }
 @keyframes snowfall{
   from{ background-position:0 0, 0 0, 0 0; }
   to{ background-position:-60px 420px, 40px 520px, -30px 620px; }
 }
 
-/* ---- бренд ---- */
+/* ---------- снег, лежащий на блоках ---------- */
+/* шапка-нарост на панели инструментов */
+.tools{ position:relative; }
+.tools::before{
+  content:""; position:absolute; left:22px; right:22px; top:-5px; height:9px;
+  background-image:
+    radial-gradient(circle at 5px 9px, rgba(255,255,255,.75) 4.5px, transparent 5.2px),
+    radial-gradient(circle at 11px 9px, rgba(255,255,255,.35) 7px, transparent 7.8px);
+  background-size:14px 9px, 33px 9px; background-repeat:repeat-x;
+  filter:blur(.8px); opacity:.4; pointer-events:none;
+}
+/* снег на кнопках-пилюлях меню */
+.nav a{ position:relative; }
+.nav a:nth-child(even)::before{
+  content:""; position:absolute; left:16px; right:18px; top:-2px; height:5px;
+  background-image:radial-gradient(circle at 4px 5px, rgba(255,255,255,.8) 3.4px, transparent 4px);
+  background-size:11px 5px; background-repeat:repeat-x;
+  filter:blur(.6px); opacity:.24; pointer-events:none;
+}
+/* снежная шапка на логотипе */
+.logo{ position:relative; }
+.logo::after{
+  content:""; position:absolute; left:18%; right:16%; top:-3px; height:10px;
+  background-image:
+    radial-gradient(circle at 5px 10px, #fbfeff 4px, transparent 4.6px),
+    radial-gradient(circle at 10px 10px, rgba(251,254,255,.5) 6.5px, transparent 7.2px);
+  background-size:12px 10px, 29px 10px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.7; pointer-events:none;
+}
+/* снег на поиске и выпадающем списке */
+.tools .search, .sel-btn{ position:relative; }
+.tools .search::before, .sel-btn::before{
+  content:""; position:absolute; left:26px; right:30px; top:-2px; height:5px;
+  background-image:radial-gradient(circle at 4px 5px, rgba(255,255,255,.7) 3.2px, transparent 3.8px);
+  background-size:11px 5px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.2; pointer-events:none; border-radius:999px;
+}
+
+/* ---------- бренд ---------- */
 .toph{ position:relative; z-index:2; display:flex; align-items:center; gap:18px; }
 .brand{ display:flex; align-items:center; gap:16px; }
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(165deg, #63dd97 0%, var(--tree-2) 38%, var(--tree) 100%);
+  background:linear-gradient(120deg, #1f7d47, #a8ffcf 18%, #2f9e57 38%, #c9ffe0 58%, #17703f 78%, #0b5530);
+  background-size:200% 200%;
+  animation:leafshine 4.5s linear infinite;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
+@keyframes leafshine{
+  0%, 100%{ background-position:0% 50%; }
+  50%{ background-position:100% 50%; }
+}
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
-  color:#fff; text-shadow:0 2px 18px rgba(255,90,110,.45);
-  background:none; -webkit-text-fill-color:#fff;
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  background:none !important; -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  text-shadow:0 2px 14px rgba(70,0,15,.55);
 }
 .subtitle{
   margin-top:6px; font-size:12.5px; letter-spacing:.01em;
-  color:rgba(255,226,232,.72);
+  color:rgba(255,226,232,.75);
 }
 .subtitle .upd{ color:#ffd9e0; }
 
-/* ---- панель управления ---- */
+/* ---------- панель управления ---------- */
 .tools{
   position:relative; z-index:2;
-  margin:22px 0 0; padding:10px;
+  margin:24px 0 0; padding:12px;
   display:flex; align-items:center; gap:12px; flex-wrap:wrap;
   border-radius:26px;
-  background:rgba(24,4,12,.32);
+  background:rgba(20,3,10,.26);
   border:1px solid rgba(255,255,255,.12);
   box-shadow:0 10px 30px -18px rgba(0,0,0,.8) inset;
 }
@@ -821,15 +871,6 @@ h1{
   border-color:var(--tree-2);
   box-shadow:0 0 0 4px rgba(79,212,134,.22);
 }
-.tools .sort{
-  flex:0 0 auto; padding:12px 18px; border-radius:999px;
-  font-size:14px; font-weight:600; color:#fff;
-  background:rgba(255,255,255,.14);
-  border:1px solid rgba(255,255,255,.22);
-  outline:none; cursor:pointer; transition:.16s;
-}
-.tools .sort:hover{ background:rgba(255,255,255,.2); }
-.tools .sort option{ background:#20101a; color:#fff; }
 .tools .toggle{
   flex:0 0 auto; padding:12px 20px; border-radius:999px;
   font-size:14px; font-weight:700; cursor:pointer;
@@ -841,16 +882,21 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(180deg, #6ee6a1, var(--tree));
+  background:linear-gradient(110deg, #1f7d47, #a8ffcf 20%, #2f9e57 42%, #c9ffe0 64%, #17703f 84%, #0b5530);
+  background-size:220% 100%;
+  animation:leafshine 3.4s linear infinite;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
+.tools .tools-right{
+  margin-left:auto; display:flex; align-items:center; gap:10px;
+}
 .tools .found{
-  margin-left:auto; padding:0 6px;
+  padding:0 4px;
   font-size:12.5px; color:rgba(255,226,232,.7); white-space:nowrap;
 }
 .tools .found b{ color:#fff; font-size:15px; }
 .tools .help{
-  flex:0 0 auto; width:40px; height:40px; border-radius:50%;
+  flex:0 0 auto; width:38px; height:38px; border-radius:50%;
   font-size:15px; font-weight:800; cursor:pointer; color:#fff;
   background:rgba(255,255,255,.12);
   border:1px solid rgba(255,255,255,.26);
@@ -858,20 +904,84 @@ h1{
 }
 .tools .help:hover{ background:var(--tree); border-color:transparent; }
 
-/* гирлянду в шапке не показываем — она и была главным шумом */
-.top .lights{ display:none !important; }
+/* ---------- гирлянда ---------- */
+.top .lights{
+  display:flex !important;
+  position:absolute; left:14px; right:14px; bottom:6px; z-index:3;
+  justify-content:space-around; pointer-events:none;
+}
+.top .bulb{
+  width:8px; height:8px; border-radius:50%;
+  box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
+  animation:twinkle 2.4s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%, 100% { opacity:1; transform:scale(1); }
+  50% { opacity:.28; transform:scale(.7); }
+}
 
-/* ---- мобильная версия ---- */
+/* ---------- свой выпадающий список ---------- */
+.sel{ position:relative; flex:0 0 auto; }
+.sel-btn{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:12px 18px; border-radius:999px;
+  font:600 14px/1 inherit; color:#fff; cursor:pointer;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  transition:.16s;
+}
+.sel-btn:hover{ background:rgba(255,255,255,.2); }
+.sel-btn .sel-arrow{
+  width:8px; height:8px; margin-top:-3px;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(45deg); opacity:.8; transition:.2s;
+}
+.sel-btn[aria-expanded="true"] .sel-arrow{ transform:rotate(-135deg); margin-top:3px; }
+.sel-panel{
+  position:fixed; z-index:9999; display:none; padding:8px;
+  border-radius:20px;
+  background:linear-gradient(160deg, #2a0a15 0%, #1a050d 100%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 26px 60px -18px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.04) inset;
+  backdrop-filter:blur(10px);
+  transform:translateY(-6px) scale(.98); opacity:0;
+  transition:opacity .14s ease, transform .14s ease;
+}
+.sel-panel.open{ display:block; transform:none; opacity:1; }
+.sel-item{
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:11px 14px; border:0; border-radius:14px;
+  background:transparent; color:#e9dfe6; font:600 13.5px/1.2 inherit;
+  text-align:left; cursor:pointer; transition:.12s;
+}
+.sel-item:hover{ background:rgba(255,255,255,.09); color:#fff; }
+.sel-item.on{ background:rgba(63,177,116,.18); color:#c8ffdf; }
+.sel-item.on::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:#4fd486; box-shadow:0 0 10px #4fd486;
+}
+.sel-item:not(.on)::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:rgba(255,255,255,.16);
+}
+
+/* ---------- мобильная версия ---------- */
 @media (max-width:720px){
-  .top{ margin:0 0 20px; padding:20px 18px 18px; border-radius:28px; }
+  .top{ margin:0 0 20px; padding:20px 18px 26px; border-radius:28px; }
   .logo{ width:48px; height:48px; font-size:23px; }
   .toph{ gap:12px; }
   .subtitle{ font-size:11.5px; }
   .tools{ margin-top:16px; padding:9px; gap:9px; border-radius:22px; }
   .tools .search{ flex:1 1 100%; padding:12px 16px; }
-  .tools .sort, .tools .toggle{ flex:1 1 auto; padding:11px 14px; font-size:13.5px; }
-  .tools .found{ order:5; margin-left:0; width:100%; text-align:right; }
+  .sel{ flex:1 1 auto; }
+  .sel-btn{ width:100%; justify-content:space-between; padding:11px 16px; font-size:13.5px; }
+  .tools .toggle{ flex:1 1 auto; padding:11px 14px; font-size:13.5px; }
+  .tools .tools-right{ order:5; margin-left:0; width:100%; justify-content:flex-end; }
+  .top .lights{ bottom:8px; }
 }
+
+/* бегущая строка над шапкой — лишний шум */
+.ticker{ display:none !important; }
 
 
 .nav { position:relative; z-index:2; display:flex; gap:10px; flex-wrap:wrap; margin:20px 0 0; }
@@ -880,7 +990,8 @@ h1{
   background:rgba(255,255,255,.1); transition:.16s; }
 .nav a:hover { color:#fff; background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
 .nav a.on { color:#f2fff7; border-color:transparent;
-  background:linear-gradient(180deg,#3fb174,#0b5530);
+  background:linear-gradient(110deg,#1f7d47,#a8ffcf 20%,#2f9e57 42%,#c9ffe0 64%,#17703f 84%,#0b5530);
+  background-size:220% 100%; animation:leafshine 3.4s linear infinite;
   box-shadow:0 12px 24px -12px rgba(30,160,90,.95); }
 @media (max-width:640px) {
   .nav { gap:8px; margin-top:16px; }
@@ -1610,8 +1721,9 @@ h1{
   }
 
 
-/* ================= ШАПКА v2 =================
-   красный фон, крупные скругления, снег, ёлочный зелёный
+/* ================= ШАПКА v3 =================
+   красный фон, скругления, снег на блоках, гирлянда,
+   переливающийся ёлочный зелёный, свой выпадающий список
    ============================================ */
 :root{
   --tree:#0f5c34;
@@ -1621,10 +1733,10 @@ h1{
   --hdr-3:#4e0b18;
 }
 
-/* ---- сам блок ---- */
+/* ---------- сам блок ---------- */
 .top{
   position:relative; overflow:hidden; isolation:isolate;
-  margin:0 0 28px; padding:26px 30px 24px;
+  margin:0 0 28px; padding:26px 30px 30px;
   border-radius:36px;
   background:
     radial-gradient(120% 130% at 85% -20%, rgba(255,120,140,.45) 0%, transparent 55%),
@@ -1636,67 +1748,116 @@ h1{
     0 -40px 90px -50px rgba(120,0,20,.9) inset;
   transform:none;
 }
-/* снежная шапка-нарост снизу вместо сосулек */
+/* сугроб по нижней кромке */
 .top::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:14px;
-  background-image:radial-gradient(circle at 9px 14px, rgba(255,255,255,.22) 9px, transparent 9.6px);
-  background-size:18px 14px; background-repeat:repeat-x;
-  opacity:.55; pointer-events:none; z-index:1;
+  content:""; position:absolute; left:0; right:0; bottom:0; height:16px; z-index:1;
+  background-image:
+    radial-gradient(circle at 9px 16px, rgba(255,255,255,.26) 8px, transparent 8.8px),
+    radial-gradient(circle at 17px 16px, rgba(255,255,255,.14) 12px, transparent 12.8px);
+  background-size:20px 16px, 47px 16px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.9; pointer-events:none;
 }
 
-/* ---- снег ---- */
+/* ---------- падающий снег ---------- */
 .hsnow{
-  position:absolute; inset:-140px -60px; z-index:0; pointer-events:none;
+  position:absolute; inset:-160px -60px; z-index:0; pointer-events:none;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.9) 1.7px, transparent 2px),
-    radial-gradient(circle, rgba(255,255,255,.55) 1.1px, transparent 1.4px),
-    radial-gradient(circle, rgba(255,255,255,.35) 2.4px, transparent 2.8px);
+    radial-gradient(circle, rgba(255,255,255,.95) 2.6px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.75) 1.7px, transparent 2.1px),
+    radial-gradient(circle, rgba(255,255,255,.5) 3.4px, transparent 4px);
   background-size:210px 210px, 130px 130px, 300px 300px;
   animation:snowfall 26s linear infinite;
-  opacity:.75;
+  opacity:.9;
+  filter:blur(.2px);
 }
 .hsnow::after{
   content:""; position:absolute; inset:0;
   background-image:
-    radial-gradient(circle, rgba(255,255,255,.7) 1.2px, transparent 1.5px),
-    radial-gradient(circle, rgba(255,255,255,.4) 1.9px, transparent 2.3px);
+    radial-gradient(circle, rgba(255,255,255,.85) 1.9px, transparent 2.3px),
+    radial-gradient(circle, rgba(255,255,255,.55) 2.7px, transparent 3.2px);
   background-size:150px 150px, 240px 240px;
   animation:snowfall 40s linear infinite reverse;
-  opacity:.55;
+  opacity:.7;
 }
 @keyframes snowfall{
   from{ background-position:0 0, 0 0, 0 0; }
   to{ background-position:-60px 420px, 40px 520px, -30px 620px; }
 }
 
-/* ---- бренд ---- */
+/* ---------- снег, лежащий на блоках ---------- */
+/* шапка-нарост на панели инструментов */
+.tools{ position:relative; }
+.tools::before{
+  content:""; position:absolute; left:22px; right:22px; top:-5px; height:9px;
+  background-image:
+    radial-gradient(circle at 5px 9px, rgba(255,255,255,.75) 4.5px, transparent 5.2px),
+    radial-gradient(circle at 11px 9px, rgba(255,255,255,.35) 7px, transparent 7.8px);
+  background-size:14px 9px, 33px 9px; background-repeat:repeat-x;
+  filter:blur(.8px); opacity:.4; pointer-events:none;
+}
+/* снег на кнопках-пилюлях меню */
+.nav a{ position:relative; }
+.nav a:nth-child(even)::before{
+  content:""; position:absolute; left:16px; right:18px; top:-2px; height:5px;
+  background-image:radial-gradient(circle at 4px 5px, rgba(255,255,255,.8) 3.4px, transparent 4px);
+  background-size:11px 5px; background-repeat:repeat-x;
+  filter:blur(.6px); opacity:.24; pointer-events:none;
+}
+/* снежная шапка на логотипе */
+.logo{ position:relative; }
+.logo::after{
+  content:""; position:absolute; left:18%; right:16%; top:-3px; height:10px;
+  background-image:
+    radial-gradient(circle at 5px 10px, #fbfeff 4px, transparent 4.6px),
+    radial-gradient(circle at 10px 10px, rgba(251,254,255,.5) 6.5px, transparent 7.2px);
+  background-size:12px 10px, 29px 10px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.7; pointer-events:none;
+}
+/* снег на поиске и выпадающем списке */
+.tools .search, .sel-btn{ position:relative; }
+.tools .search::before, .sel-btn::before{
+  content:""; position:absolute; left:26px; right:30px; top:-2px; height:5px;
+  background-image:radial-gradient(circle at 4px 5px, rgba(255,255,255,.7) 3.2px, transparent 3.8px);
+  background-size:11px 5px; background-repeat:repeat-x;
+  filter:blur(.7px); opacity:.2; pointer-events:none; border-radius:999px;
+}
+
+/* ---------- бренд ---------- */
 .toph{ position:relative; z-index:2; display:flex; align-items:center; gap:18px; }
 .brand{ display:flex; align-items:center; gap:16px; }
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(165deg, #63dd97 0%, var(--tree-2) 38%, var(--tree) 100%);
+  background:linear-gradient(120deg, #1f7d47, #a8ffcf 18%, #2f9e57 38%, #c9ffe0 58%, #17703f 78%, #0b5530);
+  background-size:200% 200%;
+  animation:leafshine 4.5s linear infinite;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
+@keyframes leafshine{
+  0%, 100%{ background-position:0% 50%; }
+  50%{ background-position:100% 50%; }
+}
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
-  color:#fff; text-shadow:0 2px 18px rgba(255,90,110,.45);
-  background:none; -webkit-text-fill-color:#fff;
+  color:#fff !important; -webkit-text-fill-color:#fff !important;
+  background:none !important; -webkit-background-clip:border-box !important;
+  background-clip:border-box !important;
+  text-shadow:0 2px 14px rgba(70,0,15,.55);
 }
 .subtitle{
   margin-top:6px; font-size:12.5px; letter-spacing:.01em;
-  color:rgba(255,226,232,.72);
+  color:rgba(255,226,232,.75);
 }
 .subtitle .upd{ color:#ffd9e0; }
 
-/* ---- панель управления ---- */
+/* ---------- панель управления ---------- */
 .tools{
   position:relative; z-index:2;
-  margin:22px 0 0; padding:10px;
+  margin:24px 0 0; padding:12px;
   display:flex; align-items:center; gap:12px; flex-wrap:wrap;
   border-radius:26px;
-  background:rgba(24,4,12,.32);
+  background:rgba(20,3,10,.26);
   border:1px solid rgba(255,255,255,.12);
   box-shadow:0 10px 30px -18px rgba(0,0,0,.8) inset;
 }
@@ -1714,15 +1875,6 @@ h1{
   border-color:var(--tree-2);
   box-shadow:0 0 0 4px rgba(79,212,134,.22);
 }
-.tools .sort{
-  flex:0 0 auto; padding:12px 18px; border-radius:999px;
-  font-size:14px; font-weight:600; color:#fff;
-  background:rgba(255,255,255,.14);
-  border:1px solid rgba(255,255,255,.22);
-  outline:none; cursor:pointer; transition:.16s;
-}
-.tools .sort:hover{ background:rgba(255,255,255,.2); }
-.tools .sort option{ background:#20101a; color:#fff; }
 .tools .toggle{
   flex:0 0 auto; padding:12px 20px; border-radius:999px;
   font-size:14px; font-weight:700; cursor:pointer;
@@ -1734,16 +1886,21 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(180deg, #6ee6a1, var(--tree));
+  background:linear-gradient(110deg, #1f7d47, #a8ffcf 20%, #2f9e57 42%, #c9ffe0 64%, #17703f 84%, #0b5530);
+  background-size:220% 100%;
+  animation:leafshine 3.4s linear infinite;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
+.tools .tools-right{
+  margin-left:auto; display:flex; align-items:center; gap:10px;
+}
 .tools .found{
-  margin-left:auto; padding:0 6px;
+  padding:0 4px;
   font-size:12.5px; color:rgba(255,226,232,.7); white-space:nowrap;
 }
 .tools .found b{ color:#fff; font-size:15px; }
 .tools .help{
-  flex:0 0 auto; width:40px; height:40px; border-radius:50%;
+  flex:0 0 auto; width:38px; height:38px; border-radius:50%;
   font-size:15px; font-weight:800; cursor:pointer; color:#fff;
   background:rgba(255,255,255,.12);
   border:1px solid rgba(255,255,255,.26);
@@ -1751,20 +1908,84 @@ h1{
 }
 .tools .help:hover{ background:var(--tree); border-color:transparent; }
 
-/* гирлянду в шапке не показываем — она и была главным шумом */
-.top .lights{ display:none !important; }
+/* ---------- гирлянда ---------- */
+.top .lights{
+  display:flex !important;
+  position:absolute; left:14px; right:14px; bottom:6px; z-index:3;
+  justify-content:space-around; pointer-events:none;
+}
+.top .bulb{
+  width:8px; height:8px; border-radius:50%;
+  box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
+  animation:twinkle 2.4s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%, 100% { opacity:1; transform:scale(1); }
+  50% { opacity:.28; transform:scale(.7); }
+}
 
-/* ---- мобильная версия ---- */
+/* ---------- свой выпадающий список ---------- */
+.sel{ position:relative; flex:0 0 auto; }
+.sel-btn{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:12px 18px; border-radius:999px;
+  font:600 14px/1 inherit; color:#fff; cursor:pointer;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  transition:.16s;
+}
+.sel-btn:hover{ background:rgba(255,255,255,.2); }
+.sel-btn .sel-arrow{
+  width:8px; height:8px; margin-top:-3px;
+  border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+  transform:rotate(45deg); opacity:.8; transition:.2s;
+}
+.sel-btn[aria-expanded="true"] .sel-arrow{ transform:rotate(-135deg); margin-top:3px; }
+.sel-panel{
+  position:fixed; z-index:9999; display:none; padding:8px;
+  border-radius:20px;
+  background:linear-gradient(160deg, #2a0a15 0%, #1a050d 100%);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 26px 60px -18px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.04) inset;
+  backdrop-filter:blur(10px);
+  transform:translateY(-6px) scale(.98); opacity:0;
+  transition:opacity .14s ease, transform .14s ease;
+}
+.sel-panel.open{ display:block; transform:none; opacity:1; }
+.sel-item{
+  display:flex; align-items:center; gap:10px; width:100%;
+  padding:11px 14px; border:0; border-radius:14px;
+  background:transparent; color:#e9dfe6; font:600 13.5px/1.2 inherit;
+  text-align:left; cursor:pointer; transition:.12s;
+}
+.sel-item:hover{ background:rgba(255,255,255,.09); color:#fff; }
+.sel-item.on{ background:rgba(63,177,116,.18); color:#c8ffdf; }
+.sel-item.on::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:#4fd486; box-shadow:0 0 10px #4fd486;
+}
+.sel-item:not(.on)::before{
+  content:""; width:7px; height:7px; border-radius:50%;
+  background:rgba(255,255,255,.16);
+}
+
+/* ---------- мобильная версия ---------- */
 @media (max-width:720px){
-  .top{ margin:0 0 20px; padding:20px 18px 18px; border-radius:28px; }
+  .top{ margin:0 0 20px; padding:20px 18px 26px; border-radius:28px; }
   .logo{ width:48px; height:48px; font-size:23px; }
   .toph{ gap:12px; }
   .subtitle{ font-size:11.5px; }
   .tools{ margin-top:16px; padding:9px; gap:9px; border-radius:22px; }
   .tools .search{ flex:1 1 100%; padding:12px 16px; }
-  .tools .sort, .tools .toggle{ flex:1 1 auto; padding:11px 14px; font-size:13.5px; }
-  .tools .found{ order:5; margin-left:0; width:100%; text-align:right; }
+  .sel{ flex:1 1 auto; }
+  .sel-btn{ width:100%; justify-content:space-between; padding:11px 16px; font-size:13.5px; }
+  .tools .toggle{ flex:1 1 auto; padding:11px 14px; font-size:13.5px; }
+  .tools .tools-right{ order:5; margin-left:0; width:100%; justify-content:flex-end; }
+  .top .lights{ bottom:8px; }
 }
+
+/* бегущая строка над шапкой — лишний шум */
+.ticker{ display:none !important; }
 
 
 .nav { position:relative; z-index:2; display:flex; gap:10px; flex-wrap:wrap; margin:20px 0 0; }
@@ -1773,7 +1994,8 @@ h1{
   background:rgba(255,255,255,.1); transition:.16s; }
 .nav a:hover { color:#fff; background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
 .nav a.on { color:#f2fff7; border-color:transparent;
-  background:linear-gradient(180deg,#3fb174,#0b5530);
+  background:linear-gradient(110deg,#1f7d47,#a8ffcf 20%,#2f9e57 42%,#c9ffe0 64%,#17703f 84%,#0b5530);
+  background-size:220% 100%; animation:leafshine 3.4s linear infinite;
   box-shadow:0 12px 24px -12px rgba(30,160,90,.95); }
 @media (max-width:640px) {
   .nav { gap:8px; margin-top:16px; }
@@ -1809,7 +2031,7 @@ h1{
     <div class="logo">🎄</div>
     <div>
       <h1>Скидки на игры</h1>
-      <div class="subtitle">Steam + ggsel · только российский аккаунт, gift или ключ · <span class="upd">данные на 11.12 в 20:21</span></div>
+      <div class="subtitle">Steam + ggsel · только российский аккаунт, gift или ключ · <span class="upd">данные на 11.12 в 20:32</span></div>
     </div>
   </div>
 </div>
@@ -2201,6 +2423,389 @@ h1{
     }
   }
 })();
+
+
+/* Свой выпадающий список вместо нативного <select id="sort"> */
+(function () {
+  var sel = document.getElementById('sort');
+  if (!sel || sel.dataset.skin === '1') return;
+  sel.dataset.skin = '1';
+  sel.style.display = 'none';
+
+  var box = document.createElement('div');
+  box.className = 'sel';
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sel-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span class="sel-cur"></span><span class="sel-arrow"></span>';
+
+  var panel = document.createElement('div');
+  panel.className = 'sel-panel';
+  panel.setAttribute('role', 'listbox');
+
+  Array.prototype.forEach.call(sel.options, function (opt) {
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'sel-item';
+    item.setAttribute('role', 'option');
+    item.textContent = opt.textContent;
+    item.dataset.v = opt.value;
+    item.addEventListener('click', function () {
+      sel.value = opt.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+      close();
+    });
+    panel.appendChild(item);
+  });
+
+  function sync() {
+    var opt = sel.options[sel.selectedIndex];
+    btn.querySelector('.sel-cur').textContent = opt ? opt.textContent : '';
+    Array.prototype.forEach.call(panel.children, function (it) {
+      var on = it.dataset.v === sel.value;
+      it.classList.toggle('on', on);
+      it.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function place() {
+    var r = btn.getBoundingClientRect();
+    panel.style.left = Math.round(r.left) + 'px';
+    panel.style.top = Math.round(r.bottom + 8) + 'px';
+    panel.style.minWidth = Math.round(Math.max(r.width, 200)) + 'px';
+  }
+
+  function onDoc(e) {
+    if (panel.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); btn.focus(); }
+  }
+
+  function open() {
+    place();
+    panel.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', onDoc, true);
+    document.addEventListener('keydown', onKey);
+  }
+
+  function close() {
+    panel.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', onDoc, true);
+    document.removeEventListener('keydown', onKey);
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (panel.classList.contains('open')) close();
+    else open();
+  });
+
+  window.addEventListener('resize', function () {
+    if (panel.classList.contains('open')) place();
+  });
+  window.addEventListener('scroll', function () {
+    if (panel.classList.contains('open')) close();
+  }, { passive: true });
+
+  sel.parentNode.insertBefore(box, sel);
+  box.appendChild(btn);
+  document.body.appendChild(panel);
+  sync();
+})();
+
 </script>
-<footer class="foot"><p>Данные на 11.12 в 20:21 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
+<script>
+(function () {
+  var btn = document.getElementById('refresh');
+  var busy = false;
+  function label(text, off) {
+    btn.textContent = text;
+    btn.classList.toggle('busy', !!off);
+  }
+  function poll() {
+    fetch('/api/status').then(function (r) { return r.json(); }).then(function (s) {
+      if (s.running) {
+        label('Обновляю…', true);
+        setTimeout(poll, 2000);
+      } else if (busy) {
+        busy = false;
+        label('Обновить', false);
+        setTimeout(function () { location.href = location.pathname + '?t=' + Date.now(); }, 250);
+      }
+    }).catch(function () {});
+  }
+  fetch('/api/status').then(function (r) { return r.json(); }).then(function (s) {
+    btn.hidden = false;
+    busy = !!s.running;
+    if (s.running) { label('Обновляю…', true); poll(); }
+  }).catch(function () {});
+  btn.addEventListener('click', function () {
+    if (busy) return;
+    busy = true;
+    label('Обновляю…', true);
+    fetch('/api/update', { method: 'POST' }).then(function () { poll(); });
+  });
+  var cards = document.querySelectorAll('.card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].style.animationDelay = Math.min(i * 22, 500) + 'ms';
+  }
+  var guide = document.getElementById('guide');
+  var helpBtn = document.getElementById('help');
+  function openGuide() {
+    if (guide) guide.hidden = false;
+  }
+  function closeGuide() {
+    if (guide) guide.hidden = true;
+    try { localStorage.setItem('gd_guide_seen', '1'); } catch (e) {}
+  }
+  if (guide) {
+    var seen = false;
+    try { seen = localStorage.getItem('gd_guide_seen') === '1'; } catch (e) {}
+    if (!seen) openGuide();
+    var okBtn = document.getElementById('guide-ok');
+    var xBtn = document.getElementById('guide-x');
+    if (okBtn) okBtn.addEventListener('click', closeGuide);
+    if (xBtn) xBtn.addEventListener('click', closeGuide);
+    guide.addEventListener('click', function (e) {
+      if (e.target === guide) closeGuide();
+    });
+  }
+  if (helpBtn) helpBtn.addEventListener('click', openGuide);
+  var allCards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var qEl = document.getElementById('q');
+  var sortEl = document.getElementById('sort');
+  var onlyEl = document.getElementById('only-deals');
+  var foundEl = document.getElementById('found');
+  var host = document.querySelector('.wrap');
+  var splits = Array.prototype.slice.call(document.querySelectorAll('.split'));
+  var originalOrder = Array.prototype.slice.call(host.children);
+
+  function applyFilters() {
+    var term = (qEl && qEl.value ? qEl.value : '').trim().toLowerCase();
+    var only = onlyEl && onlyEl.classList.contains('on');
+    var shown = 0;
+    for (var i = 0; i < allCards.length; i++) {
+      var c = allCards[i];
+      var ok = (!term || (c.getAttribute('data-name') || '').indexOf(term) !== -1)
+        && (!only || c.getAttribute('data-gg') === '1');
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    }
+    var hideSplits = !!term || only || (sortEl && sortEl.value !== 'default');
+    for (var s2 = 0; s2 < splits.length; s2++) {
+      splits[s2].style.display = hideSplits ? 'none' : '';
+    }
+    if (foundEl) foundEl.textContent = shown;
+  }
+
+  function applySort() {
+    var mode = sortEl ? sortEl.value : 'default';
+    var arr = allCards.slice();
+    if (mode === 'discount') {
+      arr.sort(function (a, b) { return (+b.dataset.discount) - (+a.dataset.discount); });
+    } else if (mode === 'save') {
+      arr.sort(function (a, b) { return (+b.dataset.save) - (+a.dataset.save); });
+    } else if (mode === 'price') {
+      arr.sort(function (a, b) {
+        var pa = +a.dataset.price || 1e9, pb = +b.dataset.price || 1e9;
+        return pa - pb;
+      });
+    } else {
+      for (var o = 0; o < originalOrder.length; o++) host.appendChild(originalOrder[o]);
+      applyFilters();
+      return;
+    }
+    for (var i = 0; i < arr.length; i++) host.appendChild(arr[i]);
+    applyFilters();
+  }
+
+  if (qEl) qEl.addEventListener('input', applyFilters);
+  if (onlyEl) onlyEl.addEventListener('click', function () {
+    onlyEl.classList.toggle('on');
+    applyFilters();
+  });
+  if (sortEl) sortEl.addEventListener('change', applySort);
+  applyFilters();
+  var cardsTilt = document.querySelectorAll('.card');
+  for (var t = 0; t < cardsTilt.length; t++) {
+    (function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(800px) rotateY(' + (px * 5).toFixed(2) +
+          'deg) rotateX(' + (-py * 3.5).toFixed(2) + 'deg) translateY(-2px)';
+      });
+      card.addEventListener('mouseleave', function () { card.style.transform = ''; });
+    })(cardsTilt[t]);
+  }
+  var glow = document.getElementById('glow');
+  if (glow) {
+    var top = document.getElementById('glowtop');
+    var tops = top ? [top.querySelector('.g1'), top.querySelector('.g2'), top.querySelector('.g3')] : [];
+    var layers = [
+      { el: glow.querySelector('.g1'), k: 0.64, lag: 0.14, x: innerWidth / 2, y: innerHeight / 2 },
+      { el: glow.querySelector('.g2'), k: 0.50, lag: 0.09, x: innerWidth / 2, y: innerHeight / 2 },
+      { el: glow.querySelector('.g3'), k: 0.34, lag: 0.055, x: innerWidth / 2, y: innerHeight / 2 }
+    ];
+    var tx = innerWidth / 2, ty = innerHeight / 2;
+    document.addEventListener('mousemove', function (e) {
+      tx = e.clientX; ty = e.clientY;
+    }, { passive: true });
+    (function loop() {
+      var base = Math.max(innerWidth, innerHeight);
+      for (var i = 0; i < layers.length; i++) {
+        var L = layers[i];
+        L.x += (tx - L.x) * L.lag;
+        L.y += (ty - L.y) * L.lag;
+        var tr = 'translate3d(' + (L.x - base * L.k / 2).toFixed(1) +
+          'px,' + (L.y - base * L.k / 2).toFixed(1) + 'px,0)';
+        if (L.el) L.el.style.transform = tr;
+        if (tops[i]) tops[i].style.transform = tr;
+      }
+      requestAnimationFrame(loop);
+    })();
+  }
+  var snow = document.getElementById('snow');
+  if (snow) {
+    for (var k = 0; k < 70; k++) {
+      var f = document.createElement('i');
+      f.className = 'flake';
+      f.style.left = (Math.random() * 100) + 'vw';
+      f.style.animationDuration = (7 + Math.random() * 11) + 's';
+      f.style.animationDelay = (-Math.random() * 15) + 's';
+      var sz = 2 + Math.random() * 4;
+      f.style.width = sz + 'px';
+      f.style.height = sz + 'px';
+      f.style.opacity = (0.25 + Math.random() * 0.45).toFixed(2);
+      snow.appendChild(f);
+    }
+  }
+  var lights = document.getElementById('lights');
+  if (lights) {
+    var palette = ['#ff4d5e', '#ffcf4d', '#3ddc84', '#54a0ff', '#ff9ecb'];
+    var total = 30;
+    for (var j = 0; j < total; j++) {
+      var bulb = document.createElement('span');
+      bulb.className = 'bulb';
+      var pos = j / (total - 1);
+      bulb.style.left = (pos * 100) + '%';
+      bulb.style.top = (2 + Math.sin(pos * Math.PI) * 11).toFixed(1) + 'px';
+      bulb.style.color = palette[j % palette.length];
+      bulb.style.background = palette[j % palette.length];
+      bulb.style.animationDelay = (-j * 0.14).toFixed(2) + 's';
+      bulb.style.animationDuration = (2.2 + (j % 3) * 0.35) + 's';
+      lights.appendChild(bulb);
+    }
+  }
+})();
+
+
+/* Свой выпадающий список вместо нативного <select id="sort"> */
+(function () {
+  var sel = document.getElementById('sort');
+  if (!sel || sel.dataset.skin === '1') return;
+  sel.dataset.skin = '1';
+  sel.style.display = 'none';
+
+  var box = document.createElement('div');
+  box.className = 'sel';
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'sel-btn';
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span class="sel-cur"></span><span class="sel-arrow"></span>';
+
+  var panel = document.createElement('div');
+  panel.className = 'sel-panel';
+  panel.setAttribute('role', 'listbox');
+
+  Array.prototype.forEach.call(sel.options, function (opt) {
+    var item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'sel-item';
+    item.setAttribute('role', 'option');
+    item.textContent = opt.textContent;
+    item.dataset.v = opt.value;
+    item.addEventListener('click', function () {
+      sel.value = opt.value;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      sync();
+      close();
+    });
+    panel.appendChild(item);
+  });
+
+  function sync() {
+    var opt = sel.options[sel.selectedIndex];
+    btn.querySelector('.sel-cur').textContent = opt ? opt.textContent : '';
+    Array.prototype.forEach.call(panel.children, function (it) {
+      var on = it.dataset.v === sel.value;
+      it.classList.toggle('on', on);
+      it.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  function place() {
+    var r = btn.getBoundingClientRect();
+    panel.style.left = Math.round(r.left) + 'px';
+    panel.style.top = Math.round(r.bottom + 8) + 'px';
+    panel.style.minWidth = Math.round(Math.max(r.width, 200)) + 'px';
+  }
+
+  function onDoc(e) {
+    if (panel.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); btn.focus(); }
+  }
+
+  function open() {
+    place();
+    panel.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', onDoc, true);
+    document.addEventListener('keydown', onKey);
+  }
+
+  function close() {
+    panel.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', onDoc, true);
+    document.removeEventListener('keydown', onKey);
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (panel.classList.contains('open')) close();
+    else open();
+  });
+
+  window.addEventListener('resize', function () {
+    if (panel.classList.contains('open')) place();
+  });
+  window.addEventListener('scroll', function () {
+    if (panel.classList.contains('open')) close();
+  }, { passive: true });
+
+  sel.parentNode.insertBefore(box, sel);
+  box.appendChild(btn);
+  document.body.appendChild(panel);
+  sync();
+})();
+
+</script><footer class="foot"><p>Данные на 11.12 в 20:32 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
 </body></html>
