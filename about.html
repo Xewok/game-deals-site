@@ -824,15 +824,24 @@
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(115deg, #1f7d47, #6fd39a 16%, #2f9e57 34%, #8ae3b0 52%, #1d7845 70%, #0b5530);
-  background-size:200% 200%;
-  animation:leafshine 6.5s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
-@keyframes leafshine{
-  from{ background-position:0% 50%; }
-  to{ background-position:200% 50%; }
+/* мягкий блик, пробегающий слева направо */
+.toggle.on::after, .logo::before{
+  content:""; position:absolute; top:-20%; bottom:-20%; width:45%; left:-60%;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.28) 45%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.28) 55%, rgba(255,255,255,0) 100%);
+  filter:blur(6px); transform:skewX(-12deg); pointer-events:none;
+  animation:sweep 6.5s ease-in-out infinite;
+}
+.logo::before{ animation-duration:7.5s; border-radius:50%; }
+@keyframes sweep{
+  0%   { left:-60%; opacity:0; }
+  12%  { opacity:1; }
+  70%  { opacity:1; }
+  100% { left:120%; opacity:0; }
 }
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
@@ -882,9 +891,8 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(115deg, #1f7d47, #6fd39a 18%, #2f9e57 36%, #8ae3b0 54%, #1d7845 72%, #0b5530);
-  background-size:220% 100%;
-  animation:leafshine 5.5s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
 .tools .tools-right{
@@ -913,7 +921,17 @@ h1{
   display:block !important;
   position:absolute; inset:0; z-index:3; pointer-events:none;
 }
-.top .bulb{ position:absolute; transform:translate(-50%,-50%); }
+.top .lights svg{
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+}
+.top .lights .cord{
+  fill:none; stroke:rgba(255,255,255,.30); stroke-width:1.4;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
+.top .bulb{
+  position:absolute; width:11px; height:11px; transform:translate(-50%,-50%);
+  box-shadow:0 0 12px currentColor, 0 0 26px currentColor;
+}
 .top .bulb{
   width:8px; height:8px; border-radius:50%;
   box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
@@ -993,9 +1011,13 @@ h1{
   padding:11px 20px; border-radius:999px; border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.1); transition:.16s; }
 .nav a:hover { color:#fff; background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
+.nav a.on::after { content:""; position:absolute; top:-20%; bottom:-20%; width:45%; left:-60%;
+  background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.34) 50%, rgba(255,255,255,0));
+  filter:blur(6px); transform:skewX(-12deg); animation:sweep 6.5s ease-in-out infinite; pointer-events:none; }
+.nav a { position:relative; overflow:hidden; }
 .nav a.on { color:#f2fff7; border-color:transparent;
-  background:linear-gradient(110deg,#1f7d47,#a8ffcf 20%,#2f9e57 42%,#c9ffe0 64%,#17703f 84%,#0b5530);
-  background-size:220% 100%; animation:leafshine 3.4s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   box-shadow:0 12px 24px -12px rgba(30,160,90,.95); }
 @media (max-width:640px) {
   .nav { gap:8px; margin-top:16px; }
@@ -1832,15 +1854,24 @@ h1{
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(115deg, #1f7d47, #6fd39a 16%, #2f9e57 34%, #8ae3b0 52%, #1d7845 70%, #0b5530);
-  background-size:200% 200%;
-  animation:leafshine 6.5s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
-@keyframes leafshine{
-  from{ background-position:0% 50%; }
-  to{ background-position:200% 50%; }
+/* мягкий блик, пробегающий слева направо */
+.toggle.on::after, .logo::before{
+  content:""; position:absolute; top:-20%; bottom:-20%; width:45%; left:-60%;
+  background:linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.28) 45%, rgba(255,255,255,.42) 50%, rgba(255,255,255,.28) 55%, rgba(255,255,255,0) 100%);
+  filter:blur(6px); transform:skewX(-12deg); pointer-events:none;
+  animation:sweep 6.5s ease-in-out infinite;
+}
+.logo::before{ animation-duration:7.5s; border-radius:50%; }
+@keyframes sweep{
+  0%   { left:-60%; opacity:0; }
+  12%  { opacity:1; }
+  70%  { opacity:1; }
+  100% { left:120%; opacity:0; }
 }
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
@@ -1890,9 +1921,8 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(115deg, #1f7d47, #6fd39a 18%, #2f9e57 36%, #8ae3b0 54%, #1d7845 72%, #0b5530);
-  background-size:220% 100%;
-  animation:leafshine 5.5s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
 .tools .tools-right{
@@ -1921,7 +1951,17 @@ h1{
   display:block !important;
   position:absolute; inset:0; z-index:3; pointer-events:none;
 }
-.top .bulb{ position:absolute; transform:translate(-50%,-50%); }
+.top .lights svg{
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible;
+}
+.top .lights .cord{
+  fill:none; stroke:rgba(255,255,255,.30); stroke-width:1.4;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));
+}
+.top .bulb{
+  position:absolute; width:11px; height:11px; transform:translate(-50%,-50%);
+  box-shadow:0 0 12px currentColor, 0 0 26px currentColor;
+}
 .top .bulb{
   width:8px; height:8px; border-radius:50%;
   box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
@@ -2001,9 +2041,13 @@ h1{
   padding:11px 20px; border-radius:999px; border:1px solid rgba(255,255,255,.2);
   background:rgba(255,255,255,.1); transition:.16s; }
 .nav a:hover { color:#fff; background:rgba(255,255,255,.18); border-color:rgba(255,255,255,.3); }
+.nav a.on::after { content:""; position:absolute; top:-20%; bottom:-20%; width:45%; left:-60%;
+  background:linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,.34) 50%, rgba(255,255,255,0));
+  filter:blur(6px); transform:skewX(-12deg); animation:sweep 6.5s ease-in-out infinite; pointer-events:none; }
+.nav a { position:relative; overflow:hidden; }
 .nav a.on { color:#f2fff7; border-color:transparent;
-  background:linear-gradient(110deg,#1f7d47,#a8ffcf 20%,#2f9e57 42%,#c9ffe0 64%,#17703f 84%,#0b5530);
-  background-size:220% 100%; animation:leafshine 3.4s linear infinite;
+  background:radial-gradient(120% 140% at 20% 0%, #2f9e57 0%, #1b7a46 55%, #0b5530 100%);
+  overflow:hidden;
   box-shadow:0 12px 24px -12px rgba(30,160,90,.95); }
 @media (max-width:640px) {
   .nav { gap:8px; margin-top:16px; }
@@ -2039,7 +2083,7 @@ h1{
     <div class="logo">🎄</div>
     <div>
       <h1>Как это работает</h1>
-      <div class="subtitle">что показываем и почему · <span class="upd">данные на 11.12 в 20:41</span></div>
+      <div class="subtitle">что показываем и почему · <span class="upd">данные на 11.12 в 20:49</span></div>
     </div>
   </div>
 </div>
@@ -2058,7 +2102,8 @@ h1{
   </span>
 </div>
 <nav class="nav"><a href="index.html" class="">Главная</a><a href="deals.html" class="">Скидки Steam</a><a href="ggsel.html" class="">Дешевле на ggsel</a><a href="about.html" class="on">Как это работает</a></nav><div class="lights" id="lights"></div></div>
-<div class="split"><span>Как это работает</span><em>коротко</em></div>
+
+        <div class="split"><span>Как это работает</span><em>коротко</em></div>
 <section class="modal-card" style="margin:24px 0;max-width:none">
   <p class="lead">Сайт собирает скидки Steam и сразу показывает, сколько та же игра
   стоит на ggsel для российского аккаунта.</p>
@@ -2406,61 +2451,72 @@ h1{
   sync();
 })();
 
-/* гирлянда по контуру шапки */
+/* гирлянда: верёвка с провисами по всему периметру */
 (function () {
   var top = document.querySelector('.top');
   var lights = document.getElementById('lights');
   if (!top || !lights) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = null, path = null;
 
-  function pointAt(t, w, h, r) {
-    var straight = 2 * (w - 2 * r) + 2 * (h - 2 * r);
-    var arc = Math.PI * r / 2;
-    var total = straight + 4 * arc;
-    var d = t * total;
-    var seg = w - 2 * r;
-    if (d <= seg) return { x: r + d, y: 0 };
-    d -= seg;
-    if (d <= arc) {
-      var a = -Math.PI / 2 + (d / arc) * (Math.PI / 2);
-      return { x: w - r + Math.cos(a) * r, y: r + Math.sin(a) * r };
-    }
-    d -= arc;
-    var seg2 = h - 2 * r;
-    if (d <= seg2) return { x: w, y: r + d };
-    d -= seg2;
-    if (d <= arc) {
-      var a2 = (d / arc) * (Math.PI / 2);
-      return { x: w - r + Math.cos(a2) * r, y: h - r + Math.sin(a2) * r };
-    }
-    d -= arc;
-    if (d <= seg) return { x: w - r - d, y: h };
-    d -= seg;
-    if (d <= arc) {
-      var a3 = Math.PI / 2 + (d / arc) * (Math.PI / 2);
-      return { x: r + Math.cos(a3) * r, y: h - r + Math.sin(a3) * r };
-    }
-    d -= arc;
-    if (d <= seg2) return { x: 0, y: h - r - d };
-    d -= seg2;
-    var a4 = Math.PI + (d / arc) * (Math.PI / 2);
-    return { x: r + Math.cos(a4) * r, y: r + Math.sin(a4) * r };
+  function perimeter(w, h, d, r) {
+    var pts = [], step = 26;
+    var x0 = d, x1 = w - d, y0 = d, y1 = h - d;
+    var i;
+    for (i = 0; i <= (x1 - x0); i += step) pts.push({ x: x0 + i, y: y0 });
+    for (i = 0; i <= (y1 - y0); i += step) pts.push({ x: x1, y: y0 + i });
+    for (i = 0; i <= (x1 - x0); i += step) pts.push({ x: x1 - i, y: y1 });
+    for (i = 0; i <= (y1 - y0); i += step) pts.push({ x: x0, y: y1 - i });
+    return pts;
   }
 
-  function layout() {
-    var bulbs = lights.querySelectorAll('.bulb');
-    if (!bulbs.length) return;
+  function ropePath(w, h) {
+    var d = 12, r = 26;
+    var pts = perimeter(w, h, d, r);
+    var cx = w / 2, cy = h / 2;
+    var out = 'M ' + pts[0].x + ' ' + pts[0].y;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i];
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var vx = cx - mx, vy = cy - my;
+      var len = Math.hypot(vx, vy) || 1;
+      var sag = 13;
+      out += ' Q ' + (mx + vx / len * sag).toFixed(1) + ' ' + (my + vy / len * sag).toFixed(1) +
+             ' ' + b.x + ' ' + b.y;
+    }
+    out += ' Q ' + ((pts[pts.length - 1].x + pts[0].x) / 2 + 0) + ' ' +
+           (pts[pts.length - 1].y + 10) + ' ' + pts[0].x + ' ' + pts[0].y;
+    return out;
+  }
+
+  function build() {
     var w = top.clientWidth, h = top.clientHeight;
-    var r = parseFloat(getComputedStyle(top).borderTopLeftRadius) || 0;
+    if (!w || !h) return;
+    if (!svg) {
+      svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'cord');
+      svg.appendChild(path);
+      lights.appendChild(svg);
+    }
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var d = ropePath(w, h);
+    path.setAttribute('d', d);
+
+    var total = path.getTotalLength();
+    var bulbs = lights.querySelectorAll('.bulb');
     for (var i = 0; i < bulbs.length; i++) {
-      var p = pointAt(i / bulbs.length, w, h, Math.min(r, h / 2 - 1));
-      bulbs[i].style.left = p.x + 'px';
-      bulbs[i].style.top = p.y + 'px';
+      var t = ((i + 0.5) / bulbs.length) * total;
+      var pt = path.getPointAtLength(t);
+      bulbs[i].style.left = pt.x + 'px';
+      bulbs[i].style.top = pt.y + 'px';
     }
   }
 
-  window.addEventListener('resize', layout);
-  setTimeout(layout, 80);
-  setTimeout(layout, 600);
+  window.addEventListener('resize', build);
+  setTimeout(build, 60);
+  setTimeout(build, 500);
 })();
 
 </script>
@@ -2748,62 +2804,73 @@ h1{
   sync();
 })();
 
-/* гирлянда по контуру шапки */
+/* гирлянда: верёвка с провисами по всему периметру */
 (function () {
   var top = document.querySelector('.top');
   var lights = document.getElementById('lights');
   if (!top || !lights) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = null, path = null;
 
-  function pointAt(t, w, h, r) {
-    var straight = 2 * (w - 2 * r) + 2 * (h - 2 * r);
-    var arc = Math.PI * r / 2;
-    var total = straight + 4 * arc;
-    var d = t * total;
-    var seg = w - 2 * r;
-    if (d <= seg) return { x: r + d, y: 0 };
-    d -= seg;
-    if (d <= arc) {
-      var a = -Math.PI / 2 + (d / arc) * (Math.PI / 2);
-      return { x: w - r + Math.cos(a) * r, y: r + Math.sin(a) * r };
-    }
-    d -= arc;
-    var seg2 = h - 2 * r;
-    if (d <= seg2) return { x: w, y: r + d };
-    d -= seg2;
-    if (d <= arc) {
-      var a2 = (d / arc) * (Math.PI / 2);
-      return { x: w - r + Math.cos(a2) * r, y: h - r + Math.sin(a2) * r };
-    }
-    d -= arc;
-    if (d <= seg) return { x: w - r - d, y: h };
-    d -= seg;
-    if (d <= arc) {
-      var a3 = Math.PI / 2 + (d / arc) * (Math.PI / 2);
-      return { x: r + Math.cos(a3) * r, y: h - r + Math.sin(a3) * r };
-    }
-    d -= arc;
-    if (d <= seg2) return { x: 0, y: h - r - d };
-    d -= seg2;
-    var a4 = Math.PI + (d / arc) * (Math.PI / 2);
-    return { x: r + Math.cos(a4) * r, y: r + Math.sin(a4) * r };
+  function perimeter(w, h, d, r) {
+    var pts = [], step = 26;
+    var x0 = d, x1 = w - d, y0 = d, y1 = h - d;
+    var i;
+    for (i = 0; i <= (x1 - x0); i += step) pts.push({ x: x0 + i, y: y0 });
+    for (i = 0; i <= (y1 - y0); i += step) pts.push({ x: x1, y: y0 + i });
+    for (i = 0; i <= (x1 - x0); i += step) pts.push({ x: x1 - i, y: y1 });
+    for (i = 0; i <= (y1 - y0); i += step) pts.push({ x: x0, y: y1 - i });
+    return pts;
   }
 
-  function layout() {
-    var bulbs = lights.querySelectorAll('.bulb');
-    if (!bulbs.length) return;
+  function ropePath(w, h) {
+    var d = 12, r = 26;
+    var pts = perimeter(w, h, d, r);
+    var cx = w / 2, cy = h / 2;
+    var out = 'M ' + pts[0].x + ' ' + pts[0].y;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i];
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      var vx = cx - mx, vy = cy - my;
+      var len = Math.hypot(vx, vy) || 1;
+      var sag = 13;
+      out += ' Q ' + (mx + vx / len * sag).toFixed(1) + ' ' + (my + vy / len * sag).toFixed(1) +
+             ' ' + b.x + ' ' + b.y;
+    }
+    out += ' Q ' + ((pts[pts.length - 1].x + pts[0].x) / 2 + 0) + ' ' +
+           (pts[pts.length - 1].y + 10) + ' ' + pts[0].x + ' ' + pts[0].y;
+    return out;
+  }
+
+  function build() {
     var w = top.clientWidth, h = top.clientHeight;
-    var r = parseFloat(getComputedStyle(top).borderTopLeftRadius) || 0;
+    if (!w || !h) return;
+    if (!svg) {
+      svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      path = document.createElementNS(NS, 'path');
+      path.setAttribute('class', 'cord');
+      svg.appendChild(path);
+      lights.appendChild(svg);
+    }
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var d = ropePath(w, h);
+    path.setAttribute('d', d);
+
+    var total = path.getTotalLength();
+    var bulbs = lights.querySelectorAll('.bulb');
     for (var i = 0; i < bulbs.length; i++) {
-      var p = pointAt(i / bulbs.length, w, h, Math.min(r, h / 2 - 1));
-      bulbs[i].style.left = p.x + 'px';
-      bulbs[i].style.top = p.y + 'px';
+      var t = ((i + 0.5) / bulbs.length) * total;
+      var pt = path.getPointAtLength(t);
+      bulbs[i].style.left = pt.x + 'px';
+      bulbs[i].style.top = pt.y + 'px';
     }
   }
 
-  window.addEventListener('resize', layout);
-  setTimeout(layout, 80);
-  setTimeout(layout, 600);
+  window.addEventListener('resize', build);
+  setTimeout(build, 60);
+  setTimeout(build, 500);
 })();
 
-</script><footer class="foot"><p>Данные на 11.12 в 20:41 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
+</script><footer class="foot"><p>Данные на 11.12 в 20:49 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
 </body></html>
