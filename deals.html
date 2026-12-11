@@ -724,6 +724,13 @@
 .nav a.on { color:#06210f; background:linear-gradient(180deg,#4ee98f,#2fbf6c);
   border-color:transparent; box-shadow:0 6px 18px rgba(46,200,110,.35); }
 @media (max-width:640px) { .nav { gap:6px; } .nav a { padding:7px 11px; font-size:13px; } }
+
+.foot { margin:34px 0 8px; padding-top:16px; border-top:1px solid var(--line);
+  color:var(--dim); font-size:13px; line-height:1.65; }
+.foot p { margin:0 0 7px; }
+.foot a { color:#8fd6a8; text-decoration:none; border-bottom:1px dotted #3a4a78; }
+.foot a:hover { color:#4ee98f; }
+.upd { white-space:nowrap; color:#9fb0d0; }
 </style></head>
 <body>
 <div class="glow" id="glow"><i class="g1"></i><i class="g2"></i><i class="g3"></i></div>
@@ -745,7 +752,7 @@
     <div class="logo">🎄</div>
     <div>
       <h1>Скидки Steam</h1>
-      <div class="subtitle">самые жирные акции · gift или ключ для российского аккаунта</div>
+      <div class="subtitle">самые жирные акции · gift или ключ для российского аккаунта · <span class="upd">данные на 11.12 в 20:00</span></div>
     </div>
   </div>
   <div class="stats">
@@ -1608,4 +1615,5 @@
   }
 })();
 </script>
+<footer class="foot"><p>Данные на 11.12 в 20:00 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
 </body></html>
