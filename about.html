@@ -824,15 +824,15 @@
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(120deg, #1f7d47, #a8ffcf 18%, #2f9e57 38%, #c9ffe0 58%, #17703f 78%, #0b5530);
+  background:linear-gradient(115deg, #1f7d47, #6fd39a 16%, #2f9e57 34%, #8ae3b0 52%, #1d7845 70%, #0b5530);
   background-size:200% 200%;
-  animation:leafshine 4.5s linear infinite;
+  animation:leafshine 6.5s linear infinite;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
 @keyframes leafshine{
-  0%, 100%{ background-position:0% 50%; }
-  50%{ background-position:100% 50%; }
+  from{ background-position:0% 50%; }
+  to{ background-position:200% 50%; }
 }
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
@@ -882,19 +882,23 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(110deg, #1f7d47, #a8ffcf 20%, #2f9e57 42%, #c9ffe0 64%, #17703f 84%, #0b5530);
+  background:linear-gradient(115deg, #1f7d47, #6fd39a 18%, #2f9e57 36%, #8ae3b0 54%, #1d7845 72%, #0b5530);
   background-size:220% 100%;
-  animation:leafshine 3.4s linear infinite;
+  animation:leafshine 5.5s linear infinite;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
 .tools .tools-right{
   margin-left:auto; display:flex; align-items:center; gap:10px;
 }
 .tools .found{
-  padding:0 4px;
-  font-size:12.5px; color:rgba(255,226,232,.7); white-space:nowrap;
+  display:inline-flex; align-items:baseline; gap:6px;
+  padding:8px 14px; border-radius:999px; white-space:nowrap;
+  font-size:12px; letter-spacing:.02em; color:rgba(255,232,236,.72);
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16);
 }
-.tools .found b{ color:#fff; font-size:15px; }
+.tools .found b{ color:#fff; font-size:16px; font-weight:800; line-height:1; }
+.tools .found .fl{ opacity:.75; }
 .tools .help{
   flex:0 0 auto; width:38px; height:38px; border-radius:50%;
   font-size:15px; font-weight:800; cursor:pointer; color:#fff;
@@ -906,10 +910,10 @@ h1{
 
 /* ---------- гирлянда ---------- */
 .top .lights{
-  display:flex !important;
-  position:absolute; left:14px; right:14px; bottom:6px; z-index:3;
-  justify-content:space-around; pointer-events:none;
+  display:block !important;
+  position:absolute; inset:0; z-index:3; pointer-events:none;
 }
+.top .bulb{ position:absolute; transform:translate(-50%,-50%); }
 .top .bulb{
   width:8px; height:8px; border-radius:50%;
   box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
@@ -1828,15 +1832,15 @@ h1{
 .logo{
   width:56px; height:56px; border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:27px;
-  background:linear-gradient(120deg, #1f7d47, #a8ffcf 18%, #2f9e57 38%, #c9ffe0 58%, #17703f 78%, #0b5530);
+  background:linear-gradient(115deg, #1f7d47, #6fd39a 16%, #2f9e57 34%, #8ae3b0 52%, #1d7845 70%, #0b5530);
   background-size:200% 200%;
-  animation:leafshine 4.5s linear infinite;
+  animation:leafshine 6.5s linear infinite;
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 10px 22px -8px rgba(10,80,45,.9), 0 0 0 6px rgba(255,255,255,.07);
 }
 @keyframes leafshine{
-  0%, 100%{ background-position:0% 50%; }
-  50%{ background-position:100% 50%; }
+  from{ background-position:0% 50%; }
+  to{ background-position:200% 50%; }
 }
 h1{
   margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:800; letter-spacing:-.02em;
@@ -1886,19 +1890,23 @@ h1{
 .tools .toggle:hover{ background:rgba(255,255,255,.18); }
 .tools .toggle.on{
   color:#04220f; border-color:transparent;
-  background:linear-gradient(110deg, #1f7d47, #a8ffcf 20%, #2f9e57 42%, #c9ffe0 64%, #17703f 84%, #0b5530);
+  background:linear-gradient(115deg, #1f7d47, #6fd39a 18%, #2f9e57 36%, #8ae3b0 54%, #1d7845 72%, #0b5530);
   background-size:220% 100%;
-  animation:leafshine 3.4s linear infinite;
+  animation:leafshine 5.5s linear infinite;
   box-shadow:0 10px 22px -10px rgba(30,160,90,.95);
 }
 .tools .tools-right{
   margin-left:auto; display:flex; align-items:center; gap:10px;
 }
 .tools .found{
-  padding:0 4px;
-  font-size:12.5px; color:rgba(255,226,232,.7); white-space:nowrap;
+  display:inline-flex; align-items:baseline; gap:6px;
+  padding:8px 14px; border-radius:999px; white-space:nowrap;
+  font-size:12px; letter-spacing:.02em; color:rgba(255,232,236,.72);
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16);
 }
-.tools .found b{ color:#fff; font-size:15px; }
+.tools .found b{ color:#fff; font-size:16px; font-weight:800; line-height:1; }
+.tools .found .fl{ opacity:.75; }
 .tools .help{
   flex:0 0 auto; width:38px; height:38px; border-radius:50%;
   font-size:15px; font-weight:800; cursor:pointer; color:#fff;
@@ -1910,10 +1918,10 @@ h1{
 
 /* ---------- гирлянда ---------- */
 .top .lights{
-  display:flex !important;
-  position:absolute; left:14px; right:14px; bottom:6px; z-index:3;
-  justify-content:space-around; pointer-events:none;
+  display:block !important;
+  position:absolute; inset:0; z-index:3; pointer-events:none;
 }
+.top .bulb{ position:absolute; transform:translate(-50%,-50%); }
 .top .bulb{
   width:8px; height:8px; border-radius:50%;
   box-shadow:0 0 10px currentColor, 0 0 22px currentColor;
@@ -2031,7 +2039,7 @@ h1{
     <div class="logo">🎄</div>
     <div>
       <h1>Как это работает</h1>
-      <div class="subtitle">что показываем и почему · <span class="upd">данные на 11.12 в 20:32</span></div>
+      <div class="subtitle">что показываем и почему · <span class="upd">данные на 11.12 в 20:41</span></div>
     </div>
   </div>
 </div>
@@ -2045,14 +2053,12 @@ h1{
   </select>
   <button id="only-deals" class="toggle" type="button">только выгодные</button>
   <span class="tools-right">
-    <span class="found">найдено <b id="found">0</b></span>
+    <span class="found"><b id="found">0</b><span class="fl">игр</span></span>
     <button class="help" id="help" type="button" title="Как пользоваться">?</button>
   </span>
 </div>
 <nav class="nav"><a href="index.html" class="">Главная</a><a href="deals.html" class="">Скидки Steam</a><a href="ggsel.html" class="">Дешевле на ggsel</a><a href="about.html" class="on">Как это работает</a></nav><div class="lights" id="lights"></div></div>
-<div class="split"><span>🎁 Дешевле на ggsel</span><em>в Steam скидки нет или игра не продаётся в РФ</em></div>
-
-        <div class="split"><span>Как это работает</span><em>коротко</em></div>
+<div class="split"><span>Как это работает</span><em>коротко</em></div>
 <section class="modal-card" style="margin:24px 0;max-width:none">
   <p class="lead">Сайт собирает скидки Steam и сразу показывает, сколько та же игра
   стоит на ggsel для российского аккаунта.</p>
@@ -2400,6 +2406,63 @@ h1{
   sync();
 })();
 
+/* гирлянда по контуру шапки */
+(function () {
+  var top = document.querySelector('.top');
+  var lights = document.getElementById('lights');
+  if (!top || !lights) return;
+
+  function pointAt(t, w, h, r) {
+    var straight = 2 * (w - 2 * r) + 2 * (h - 2 * r);
+    var arc = Math.PI * r / 2;
+    var total = straight + 4 * arc;
+    var d = t * total;
+    var seg = w - 2 * r;
+    if (d <= seg) return { x: r + d, y: 0 };
+    d -= seg;
+    if (d <= arc) {
+      var a = -Math.PI / 2 + (d / arc) * (Math.PI / 2);
+      return { x: w - r + Math.cos(a) * r, y: r + Math.sin(a) * r };
+    }
+    d -= arc;
+    var seg2 = h - 2 * r;
+    if (d <= seg2) return { x: w, y: r + d };
+    d -= seg2;
+    if (d <= arc) {
+      var a2 = (d / arc) * (Math.PI / 2);
+      return { x: w - r + Math.cos(a2) * r, y: h - r + Math.sin(a2) * r };
+    }
+    d -= arc;
+    if (d <= seg) return { x: w - r - d, y: h };
+    d -= seg;
+    if (d <= arc) {
+      var a3 = Math.PI / 2 + (d / arc) * (Math.PI / 2);
+      return { x: r + Math.cos(a3) * r, y: h - r + Math.sin(a3) * r };
+    }
+    d -= arc;
+    if (d <= seg2) return { x: 0, y: h - r - d };
+    d -= seg2;
+    var a4 = Math.PI + (d / arc) * (Math.PI / 2);
+    return { x: r + Math.cos(a4) * r, y: r + Math.sin(a4) * r };
+  }
+
+  function layout() {
+    var bulbs = lights.querySelectorAll('.bulb');
+    if (!bulbs.length) return;
+    var w = top.clientWidth, h = top.clientHeight;
+    var r = parseFloat(getComputedStyle(top).borderTopLeftRadius) || 0;
+    for (var i = 0; i < bulbs.length; i++) {
+      var p = pointAt(i / bulbs.length, w, h, Math.min(r, h / 2 - 1));
+      bulbs[i].style.left = p.x + 'px';
+      bulbs[i].style.top = p.y + 'px';
+    }
+  }
+
+  window.addEventListener('resize', layout);
+  setTimeout(layout, 80);
+  setTimeout(layout, 600);
+})();
+
 </script>
 <script>
 (function () {
@@ -2685,5 +2748,62 @@ h1{
   sync();
 })();
 
-</script><footer class="foot"><p>Данные на 11.12 в 20:32 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
+/* гирлянда по контуру шапки */
+(function () {
+  var top = document.querySelector('.top');
+  var lights = document.getElementById('lights');
+  if (!top || !lights) return;
+
+  function pointAt(t, w, h, r) {
+    var straight = 2 * (w - 2 * r) + 2 * (h - 2 * r);
+    var arc = Math.PI * r / 2;
+    var total = straight + 4 * arc;
+    var d = t * total;
+    var seg = w - 2 * r;
+    if (d <= seg) return { x: r + d, y: 0 };
+    d -= seg;
+    if (d <= arc) {
+      var a = -Math.PI / 2 + (d / arc) * (Math.PI / 2);
+      return { x: w - r + Math.cos(a) * r, y: r + Math.sin(a) * r };
+    }
+    d -= arc;
+    var seg2 = h - 2 * r;
+    if (d <= seg2) return { x: w, y: r + d };
+    d -= seg2;
+    if (d <= arc) {
+      var a2 = (d / arc) * (Math.PI / 2);
+      return { x: w - r + Math.cos(a2) * r, y: h - r + Math.sin(a2) * r };
+    }
+    d -= arc;
+    if (d <= seg) return { x: w - r - d, y: h };
+    d -= seg;
+    if (d <= arc) {
+      var a3 = Math.PI / 2 + (d / arc) * (Math.PI / 2);
+      return { x: r + Math.cos(a3) * r, y: h - r + Math.sin(a3) * r };
+    }
+    d -= arc;
+    if (d <= seg2) return { x: 0, y: h - r - d };
+    d -= seg2;
+    var a4 = Math.PI + (d / arc) * (Math.PI / 2);
+    return { x: r + Math.cos(a4) * r, y: r + Math.sin(a4) * r };
+  }
+
+  function layout() {
+    var bulbs = lights.querySelectorAll('.bulb');
+    if (!bulbs.length) return;
+    var w = top.clientWidth, h = top.clientHeight;
+    var r = parseFloat(getComputedStyle(top).borderTopLeftRadius) || 0;
+    for (var i = 0; i < bulbs.length; i++) {
+      var p = pointAt(i / bulbs.length, w, h, Math.min(r, h / 2 - 1));
+      bulbs[i].style.left = p.x + 'px';
+      bulbs[i].style.top = p.y + 'px';
+    }
+  }
+
+  window.addEventListener('resize', layout);
+  setTimeout(layout, 80);
+  setTimeout(layout, 600);
+})();
+
+</script><footer class="foot"><p>Данные на 11.12 в 20:41 — собраны автоматически из Steam и ggsel.</p><p>Сайт ничего не продаёт и не принимает оплату: покупка происходит в Steam или у продавца на ggsel. Цена может измениться в любой момент.</p><p><a href="about.html">Как это работает</a> · <a href="https://t.me/GameDealsRuBot">Свежие скидки в Telegram</a></p></footer>
 </body></html>
