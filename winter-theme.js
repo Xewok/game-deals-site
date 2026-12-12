@@ -179,9 +179,8 @@
     });
   })();
 
-  // Вишлист по ссылке: пользователь вставляет адрес, показываем его игры.
-  // Steam не отдаёт CORS, поэтому сначала пробуем локальный /api/wishlist,
-  // затем публичные прокси, затем подсказываем бота.
+  // Импорт публичного Steam Wishlist: одинаково принимает URL профиля и URL вишлиста.
+  // На GitHub Pages используется CORS-proxy; в локальном приложении — /api/wishlist.
   (function () {
     var btn = document.getElementById('wish-load');
     if (!btn) return;
@@ -190,138 +189,267 @@
     var source = document.getElementById('deals');
     var host = document.getElementById('wish-result');
     var feed = null;
+    var busy = false;
 
     function say(text) { if (status) status.textContent = text; }
-
-    function parseId(value) {
-      var v = (value || '').trim();
-      if (!v) return null;
-      var m = v.match(/profiles\/(\d{17})/);
-      if (m) return m[1];
-      m = v.match(/\b(\d{17})\b/);
-      if (m) return m[1];
-      return null;
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
     }
-
-    function endpoints(id) {
-      var raw = /^\d{17}$/.test(id)
-        ? ('https://store.steampowered.com/wishlist/profiles/' + id + '/wishlistdata/?p=0')
-        : ('https://steamcommunity.com/id/' + encodeURIComponent(id) + '/wishlist/');
-      return [
-        '/api/wishlist?link=' + encodeURIComponent(id),
-        'https://api.allorigins.win/raw?url=' + encodeURIComponent(raw),
-        'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(raw)
-      ];
+    function steamUrl(value) {
+      var v = String(value || '').trim().replace(/^<|>$/g, '').replace(/[.,;:!?)}\]]+$/, '');
+      if (!v) throw new Error('Вставь ссылку на публичный вишлист Steam или SteamID64.');
+      if (/^\d{17}$/.test(v)) return { kind: 'id', value: v };
+      if (/^(?:[A-Za-z0-9_.-]{2,64})$/.test(v)) {
+        return { kind: 'vanity', value: v };
+      }
+      if (v.indexOf('//') === 0) v = 'https:' + v;
+      else if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      var u;
+      try { u = new URL(v); } catch (e) { throw new Error('Не удалось разобрать ссылку. Проверь адрес Steam.'); }
+      var hostName = u.hostname.toLowerCase().replace(/^www\./, '');
+      if (hostName !== 'steamcommunity.com' && hostName !== 'store.steampowered.com') {
+        throw new Error('Это не ссылка Steam. Нужен steamcommunity.com или store.steampowered.com.');
+      }
+      var parts = u.pathname.split('/').filter(Boolean).map(function (p) {
+        try { return decodeURIComponent(p); } catch (e) { return p; }
+      });
+      var qid = u.searchParams.get('steamid');
+      if (qid && /^\d{17}$/.test(qid)) return { kind: 'id', value: qid };
+      for (var i = 0; i < parts.length - 1; i++) {
+        if (parts[i].toLowerCase() === 'profiles' && /^\d{17}$/.test(parts[i + 1])) {
+          return { kind: 'id', value: parts[i + 1] };
+        }
+        if (parts[i].toLowerCase() === 'id' && /^[A-Za-z0-9_.-]{2,64}$/.test(parts[i + 1])) {
+          return { kind: 'vanity', value: parts[i + 1] };
+        }
+      }
+      if (parts.length >= 2 && parts[0].toLowerCase() === 'wishlist') {
+        if (/^\d{17}$/.test(parts[1])) return { kind: 'id', value: parts[1] };
+        if (/^[A-Za-z0-9_.-]{2,64}$/.test(parts[1])) return { kind: 'vanity', value: parts[1] };
+      }
+      throw new Error('В ссылке не найден SteamID64 или имя профиля.');
     }
 
     function idsFrom(data) {
-      var out = [];
-      if (!data) return out;
-      if (data.response && data.response.items) {
-        data.response.items.forEach(function (it) { if (it.appid) out.push(String(it.appid)); });
-        return out;
+      if (!data || !data.response || !Array.isArray(data.response.items)) {
+        // Поддержка старого формата wishlistdata на случай, если прокси вернул его.
+        if (data && typeof data === 'object' && !Array.isArray(data)) {
+          var legacyIds = Object.keys(data).filter(function (k) { return /^\d+$/.test(k); });
+          if (legacyIds.length) return legacyIds;
+        }
+        throw new Error('Steam вернул неожиданный ответ.');
       }
-      Object.keys(data).forEach(function (k) {
-        if (/^\d+$/.test(k)) out.push(k);
-      });
-      return out;
+      var seen = {};
+      return data.response.items.map(function (it) { return String(it && it.appid || ''); })
+        .filter(function (id) {
+          if (!/^\d+$/.test(id) || seen[id]) return false;
+          seen[id] = true;
+          return true;
+        });
     }
 
     function loadFeed() {
       if (feed) return Promise.resolve(feed);
       return fetch('deals.json?v=' + Date.now(), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Не удалось загрузить каталог Game Deals.');
+          return r.json();
+        })
         .then(function (j) { feed = j; return j; });
     }
 
     function card(item) {
-      var cover = item.cover || ('assets/covers/' + item.appid + '.jpg');
+      var appid = String(item.appid || '');
+      var cover = item.cover || ('assets/covers/' + encodeURIComponent(appid) + '.jpg');
       var price = item.discount
-        ? '<div class="now">' + item.steam + ' ₽</div><div class="oldt"><s>' + item.initial +
-          ' ₽</s> <b class="off">−' + item.discount + '%</b></div>'
-        : '<div class="now">' + (item.steam ? item.steam + ' ₽' : 'нет в продаже') + '</div>';
+        ? '<div class="now">' + esc(item.steam) + ' ₽</div><div class="oldt"><s>' + esc(item.initial) +
+          ' ₽</s> <b class="off">−' + esc(item.discount) + '%</b></div>'
+        : '<div class="now">' + (item.steam ? esc(item.steam) + ' ₽' : 'нет в продаже') + '</div>';
       var buy = item.gg
         ? '<div class="store-label ggsel-label">GGSEL</div><a class="buy" href="https://ggsel.net/catalog/product/' +
-          item.gg_url + '" target="_blank" rel="noopener">' + item.gg + ' ₽</a>'
+          encodeURIComponent(item.gg_url || '') + '" target="_blank" rel="noopener">' + esc(item.gg) + ' ₽</a>'
         : '';
-      return '<article class="card" data-appid="' + item.appid + '" data-name="' +
-        (item.name || '').toLowerCase().replace(/"/g, '') + '">' +
-        '<img class="cover" src="' + cover + '" alt="" width="460" height="215" loading="lazy">' +
-        '<div class="info"><div class="name">' + (item.name || '') + '</div>' +
+      return '<article class="card" data-appid="' + esc(appid) + '" data-name="' +
+        esc(String(item.name || '').toLowerCase()) + '">' +
+        '<img class="cover" src="' + esc(cover) + '" alt="' + esc(item.name || '') + '" width="460" height="215" loading="lazy">' +
+        '<div class="info"><div class="name">' + esc(item.name || 'Неизвестная игра') + '</div>' +
         '<div class="meta">из вишлиста Steam</div></div>' +
         '<div class="price"><div class="store-label steam-label">STEAM</div>' + price +
-        '<a class="steam-open" href="' + (item.steam_url || ('https://store.steampowered.com/app/' + item.appid + '/')) +
-        '" target="_blank" rel="noopener noreferrer">Steam ↗</a></div>' +
+        '<a class="steam-open" href="https://store.steampowered.com/app/' + encodeURIComponent(appid) +
+        '/" target="_blank" rel="noopener noreferrer">Steam ↗</a></div>' +
         '<div class="buywrap">' + buy + '</div></article>';
     }
 
     function show(id, data) {
       var ids = idsFrom(data);
-      if (!ids.length) { say('В вишлисте пусто или профиль закрыт.'); return; }
-      loadFeed().then(function (json) {
+      if (!ids.length) {
+        if (host) host.innerHTML = '';
+        if (source) source.style.display = '';
+        say('В публичном вишлисте нет игр.');
+        return Promise.resolve();
+      }
+      return loadFeed().then(function (json) {
         var map = {};
-        json.items.forEach(function (it) { map[String(it.appid)] = it; });
+        (json.items || []).forEach(function (it) { map[String(it.appid)] = it; });
         var mine = ids.filter(function (x) { return map[x]; }).map(function (x) { return map[x]; });
         mine.sort(function (a, b) { return (b.discount || 0) - (a.discount || 0); });
         if (!host) {
           host = document.createElement('main');
           host.className = 'catalog';
           host.id = 'wish-result';
-          source.insertAdjacentElement('afterend', host);
+          if (source) source.insertAdjacentElement('afterend', host);
         }
-        host.innerHTML = mine.map(card).join('');
+        host.innerHTML = mine.map(card).join('') ||
+          '<section class="empty-state"><div class="empty-emoji">🎮</div>' +
+          '<h3>Игры найдены, но совпадений пока нет</h3>' +
+          '<p>Steam вернул ' + ids.length + ' игр. В текущем каталоге скидок Game Deals пока нет совпадений.</p></section>';
         if (source) source.style.display = 'none';
-        var save = mine.reduce(function (acc, it) { return acc + (it.save || 0); }, 0);
-        say('В вишлисте ' + ids.length + ' игр, со скидкой сейчас ' + mine.length +
-            (save ? ' · экономия до ' + save + ' ₽' : '') + '. SteamID: ' + id);
+        var discounted = mine.filter(function (it) { return Number(it.discount || 0) > 0; }).length;
+        var save = mine.reduce(function (acc, it) { return acc + Number(it.save || 0); }, 0);
+        say('Steam: ' + ids.length + ' игр. В каталоге Game Deals найдено ' + mine.length +
+          ', из них со скидкой ' + discounted + (save ? ' · экономия до ' + save + ' ₽' : '') +
+          '. Показаны совпадения с текущим каталогом.');
       });
     }
 
     function timed(url, ms) {
-      if (!window.AbortController) return fetch(url, { cache: 'no-store' });
+      var options = { cache: 'no-store', credentials: 'omit' };
+      if (!window.AbortController) return fetch(url, options);
       var ctrl = new AbortController();
       var timer = setTimeout(function () { ctrl.abort(); }, ms);
-      return fetch(url, { cache: 'no-store', signal: ctrl.signal })
+      options.signal = ctrl.signal;
+      return fetch(url, options)
         .then(function (r) { clearTimeout(timer); return r; })
         .catch(function (e) { clearTimeout(timer); throw e; });
     }
 
-    function fetchList(id) {
-      var list = endpoints(id);
-      var i = 0;
-      function next() {
-        if (i >= list.length) return Promise.reject(new Error('нет доступа'));
-        var url = list[i++];
-        // Прокси может ответить HTML-страницей Steam: такой ответ считаем провалом.
-        return timed(url, 7000)
-          .then(function (r) {
-            if (!r.ok) throw new Error('bad');
-            return r.text();
-          })
-          .then(function (text) {
-            if (text.charAt(0) !== '{') throw new Error('not json');
-            return JSON.parse(text);
-          })
-          .catch(next);
+    function parseJsonResponse(response) {
+      if (!response.ok) throw new Error('Источник недоступен');
+      return response.text().then(function (body) {
+        var text = body.replace(/^\uFEFF/, '').trim();
+        var parsed;
+        try { parsed = JSON.parse(text); } catch (e) { throw new Error('Источник вернул не JSON'); }
+        idsFrom(parsed); // Проверяем форму ответа до передачи дальше.
+        return parsed;
+      });
+    }
+
+    function proxyText(targetUrl, validateBody) {
+      // CodeTabs CORS proxy был отключён в 2026 году. Используем активный
+      // proxy.cors.dev и оставляем AllOrigins как резервный источник.
+      var proxies = [
+        {
+          name: 'cors.dev',
+          url: 'https://proxy.cors.dev/' + targetUrl,
+          timeout: 28000
+        },
+        {
+          name: 'AllOrigins',
+          url: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+          timeout: 12000
+        }
+      ];
+      var errors = [];
+      function next(index) {
+        if (index >= proxies.length) {
+          throw new Error('Не удалось получить ответ Steam через прокси. ' + errors.join('; '));
+        }
+        var proxy = proxies[index];
+        return timed(proxy.url, proxy.timeout).then(function (r) {
+          if (!r.ok) {
+            var code = r.headers && r.headers.get ? r.headers.get('X-Cors-Error') : '';
+            throw new Error(proxy.name + ': HTTP ' + r.status + (code ? ' (' + code + ')' : ''));
+          }
+          return r.text();
+        }).then(function (body) {
+          var value = String(body || '').replace(/^\uFEFF/, '').trim();
+          if (!value) throw new Error(proxy.name + ': пустой ответ');
+          if (validateBody) validateBody(value);
+          return value;
+        }).catch(function (err) {
+          errors.push(err && err.message ? err.message : (proxy.name + ': ошибка сети/CORS'));
+          return next(index + 1);
+        });
       }
-      return next();
+      return next(0);
+    }
+    function resolveVanity(vanity) {
+      var xmlUrl = 'https://steamcommunity.com/id/' + encodeURIComponent(vanity) + '/?xml=1';
+      var match = null;
+      return proxyText(xmlUrl, function (xml) {
+        match = xml.match(/<steamID64>\s*(\d{17})\s*<\/steamID64>/i);
+        if (!match) throw new Error('Steam не вернул SteamID64 для этого ника.');
+      }).then(function () {
+        return match[1];
+      });
+    }
+
+    function fetchWishlistApi(id) {
+      var apiUrl = 'https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=' + encodeURIComponent(id);
+      var parsed = null;
+      return proxyText(apiUrl, function (body) {
+        try { parsed = JSON.parse(body); }
+        catch (e) { throw new Error('Steam вернул не JSON.'); }
+        idsFrom(parsed); // Валидный пустой массив items тоже принимается.
+      }).then(function () {
+        return parsed;
+      });
+    }
+
+    function fetchPublicList(target) {
+      var resolved = target.kind === 'id' ? Promise.resolve(target.value) : resolveVanity(target.value);
+      return resolved.then(function (steamId) {
+        return fetchWishlistApi(steamId).then(function (result) {
+          return { id: steamId, data: result };
+        });
+      });
+    }
+
+    function fetchList(target, original) {
+      // Локальный API нужен только при запуске Game Deals на этом компьютере.
+      // На GitHub Pages /api/wishlist заведомо отсутствует — не ждём бесполезные 8 секунд.
+      var hostname = window.location && window.location.hostname || '';
+      var isLocal = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+      if (!isLocal) return fetchPublicList(target);
+
+      var localUrl = '/api/wishlist?link=' + encodeURIComponent(original);
+      return timed(localUrl, 8000).then(parseJsonResponse).then(function (data) {
+        return { id: data._steamid || (target.kind === 'id' ? target.value : null), data: data };
+      }).catch(function () {
+        return fetchPublicList(target);
+      });
     }
 
     function run() {
+      if (busy) return;
       var raw = (input && input.value || '').trim();
-      var id = parseId(raw);
-      if (!id) {
-        var nick = raw.match(/\/id\/([^/?#\s]+)/);
-        id = nick ? nick[1] : (/^[A-Za-z0-9_.-]{2,64}$/.test(raw) ? raw : null);
-      }
-      if (!id) { say('Не нашёл ID: вставь ссылку на вишлист или SteamID64.'); return; }
-      say('Загружаю вишлист...');
-      fetchList(id).then(function (data) {
-        try { localStorage.setItem('gd_wish', id); } catch (e) {}
-        show(id, data);
-      }).catch(function () {
-        say('Steam не отдаёт список напрямую в браузере. Открой локальное приложение ' +
-            'или пришли боту команду /wish со ссылкой — вишлист сохранится.');
+      var target;
+      try { target = steamUrl(raw); }
+      catch (err) { say(err.message); return; }
+      busy = true;
+      btn.disabled = true;
+      say('Проверяю ссылку и загружаю публичный вишлист Steam...');
+      fetchList(target, raw).then(function (result) {
+        var id = result.id || target.value;
+        if (!/^\d{17}$/.test(id)) id = target.value;
+        if (result.data) return show(id, result.data).then(function () {
+          if (id && /^\d{17}$/.test(id)) {
+            try {
+              localStorage.setItem('gd_wish', id);
+              if (input) input.value = 'https://store.steampowered.com/wishlist/profiles/' + id + '/';
+            } catch (e) {}
+          }
+        });
+        return show(id, result);
+      }).catch(function (err) {
+        if (source) source.style.display = '';
+        var detail = err && err.message ? err.message : 'неизвестная ошибка';
+        say('Не удалось загрузить Steam-вишлист: ' + detail + '. Проверь публичность списка и попробуй ещё раз чуть позже.');
+      }).finally(function () {
+        busy = false;
+        btn.disabled = false;
       });
     }
 
@@ -329,7 +457,9 @@
     if (input) input.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
     try {
       var saved = localStorage.getItem('gd_wish');
-      if (saved && input) { input.value = 'https://store.steampowered.com/wishlist/profiles/' + saved + '/'; }
+      if (saved && /^\d{17}$/.test(saved) && input) {
+        input.value = 'https://store.steampowered.com/wishlist/profiles/' + saved + '/';
+      }
     } catch (e) {}
   })();
 
