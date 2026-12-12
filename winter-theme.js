@@ -135,3 +135,46 @@
     link.setAttribute('rel', 'noopener noreferrer');
   });
 })();
+
+  // deals.json: тихое обновление цен без перезагрузки страницы.
+  // Файл пересобирается вместе с сайтом, поэтому вкладка подхватывает новые цены
+  // при возврате на неё, не дёргая перерисовку всей страницы.
+  (function () {
+    if (!document.querySelector('.catalog')) return;
+    var rub = function (v) { return v > 0 ? v + ' ₽' : ''; };
+    function apply(data) {
+      if (!data || !data.items) return;
+      var changed = 0;
+      data.items.forEach(function (item) {
+        var card = document.querySelector('article.card[data-appid="' + item.appid + '"]');
+        if (!card) return;
+        var now = card.querySelector('.price .now');
+        var wasSteam = parseInt(card.getAttribute('data-steam-price') || '0', 10);
+        if (now && item.steam && item.steam !== wasSteam) {
+          now.textContent = rub(item.steam);
+          card.setAttribute('data-steam-price', item.steam);
+          changed += 1;
+        }
+        var buy = card.querySelector('.buywrap .buy');
+        var wasGg = parseInt(card.getAttribute('data-gg-price') || '0', 10);
+        if (buy && item.gg && item.gg !== wasGg) {
+          buy.textContent = rub(item.gg);
+          card.setAttribute('data-gg-price', item.gg);
+          changed += 1;
+        }
+      });
+      var stamp = document.querySelector('.subtitle .upd');
+      if (changed && stamp && data.updated) stamp.textContent = 'данные на ' + data.updated;
+    }
+    function load() {
+      fetch('deals.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(apply)
+        .catch(function () {});
+    }
+    setTimeout(load, 4000);
+    setInterval(load, 300000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) load();
+    });
+  })();
