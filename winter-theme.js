@@ -275,14 +275,31 @@
       });
     }
 
+    function timed(url, ms) {
+      if (!window.AbortController) return fetch(url, { cache: 'no-store' });
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, ms);
+      return fetch(url, { cache: 'no-store', signal: ctrl.signal })
+        .then(function (r) { clearTimeout(timer); return r; })
+        .catch(function (e) { clearTimeout(timer); throw e; });
+    }
+
     function fetchList(id) {
       var list = endpoints(id);
       var i = 0;
       function next() {
         if (i >= list.length) return Promise.reject(new Error('нет доступа'));
         var url = list[i++];
-        return fetch(url, { cache: 'no-store' })
-          .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+        // Прокси может ответить HTML-страницей Steam: такой ответ считаем провалом.
+        return timed(url, 7000)
+          .then(function (r) {
+            if (!r.ok) throw new Error('bad');
+            return r.text();
+          })
+          .then(function (text) {
+            if (text.charAt(0) !== '{') throw new Error('not json');
+            return JSON.parse(text);
+          })
           .catch(next);
       }
       return next();
