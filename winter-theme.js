@@ -204,9 +204,11 @@
     }
 
     function endpoints(id) {
-      var raw = 'https://store.steampowered.com/wishlist/profiles/' + id + '/wishlistdata/?p=0';
+      var raw = /^\d{17}$/.test(id)
+        ? ('https://store.steampowered.com/wishlist/profiles/' + id + '/wishlistdata/?p=0')
+        : ('https://steamcommunity.com/id/' + encodeURIComponent(id) + '/wishlist/');
       return [
-        '/api/wishlist?steamid=' + id,
+        '/api/wishlist?link=' + encodeURIComponent(id),
         'https://api.allorigins.win/raw?url=' + encodeURIComponent(raw),
         'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(raw)
       ];
@@ -306,8 +308,13 @@
     }
 
     function run() {
-      var id = parseId(input && input.value);
-      if (!id) { say('Не нашёл ID: нужна ссылка вида /wishlist/profiles/7656119... или SteamID64.'); return; }
+      var raw = (input && input.value || '').trim();
+      var id = parseId(raw);
+      if (!id) {
+        var nick = raw.match(/\/id\/([^/?#\s]+)/);
+        id = nick ? nick[1] : (/^[A-Za-z0-9_.-]{2,64}$/.test(raw) ? raw : null);
+      }
+      if (!id) { say('Не нашёл ID: вставь ссылку на вишлист или SteamID64.'); return; }
       say('Загружаю вишлист...');
       fetchList(id).then(function (data) {
         try { localStorage.setItem('gd_wish', id); } catch (e) {}
@@ -324,4 +331,148 @@
       var saved = localStorage.getItem('gd_wish');
       if (saved && input) { input.value = 'https://store.steampowered.com/wishlist/profiles/' + saved + '/'; }
     } catch (e) {}
+  })();
+
+  // Лента: в HTML только первые 24 карточки. Остальное берём из deals.json
+  // и рендерим порциями, чтобы страница не тормозила на 340 карточках.
+  (function () {
+    var host = document.querySelector('.catalog[data-total]');
+    if (!host) return;
+    var total = parseInt(host.getAttribute('data-total') || '0', 10);
+    if (!total) return;
+    var page = host.getAttribute('data-page') || 'index';
+    var PAGE = 24;
+    var items = null;
+    var base = null;
+    var shown = 0;
+    var view = [];
+    var term = '';
+    var only = false;
+    var sortMode = 'default';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'more-btn';
+    btn.textContent = 'Показать ещё';
+    host.insertAdjacentElement('afterend', btn);
+
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    function cardHTML(it) {
+      var price = it.steam
+        ? '<div class="now">' + it.steam + ' ₽</div>' +
+          (it.initial && it.discount
+            ? '<div class="oldt"><s>' + it.initial + ' ₽</s> <b class="off">−' + it.discount + '%</b></div>'
+            : '')
+        : '<div class="now muted">' + (it.gg ? 'только ggsel' : 'нет в продаже') + '</div>';
+      var buy = '';
+      if (it.gg) {
+        var cheaper = !it.steam || it.gg < it.steam;
+        buy = '<div class="store-label ggsel-label">GGSEL</div>' +
+          '<a class="buy' + (cheaper ? '' : ' over') + '" href="https://ggsel.net/catalog/product/' +
+          esc(it.gg_url) + '" target="_blank" rel="noopener">' + it.gg + ' ₽</a>' +
+          (it.kind ? '<div class="hint">' + esc(it.kind) + '</div>' : '');
+      }
+      var meta = it.ends ? '<span class="ends">' + esc(it.ends) + '</span>' : '';
+      return '<article class="card" data-appid="' + esc(it.appid) + '" data-name="' +
+        esc((it.name || '').toLowerCase()) + '" data-discount="' + (it.discount || 0) +
+        '" data-save="' + (it.save || 0) + '" data-gg="' + (it.gg ? 1 : 0) +
+        '" data-has-gg="' + (it.gg ? 1 : 0) + '" data-steam-price="' + (it.steam || 0) +
+        '" data-gg-price="' + (it.gg || 0) + '" data-best-price="' + (it.best || 0) + '">' +
+        '<img class="cover" src="' + esc(it.cover) + '" alt="' + esc(it.name) +
+        '" width="460" height="215" loading="lazy" decoding="async">' +
+        '<div class="info"><div class="name">' + esc(it.name) + '</div>' +
+        '<div class="meta">' + meta + '</div></div>' +
+        '<div class="price"><div class="store-label steam-label">STEAM</div>' + price +
+        '<a class="steam-open" href="' + esc(it.steam_url) + '" target="_blank" ' +
+        'rel="noopener noreferrer">Steam ↗</a></div>' +
+        '<div class="buywrap">' + buy + '</div></article>';
+    }
+
+    function load() {
+      if (items) return Promise.resolve(items);
+      return fetch('deals.json?v=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (json) {
+          base = json.items.slice();
+          if (page === 'deals') {
+            base = base.filter(function (i) { return i.discount >= 80; })
+                       .sort(function (a, b) { return b.discount - a.discount; });
+          } else if (page === 'ggsel') {
+            base = base.filter(function (i) { return i.gg > 0; })
+                       .sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
+          }
+          items = base;
+          return items;
+        });
+    }
+
+    function rebuild() {
+      var arr = base.slice();
+      if (term) {
+        arr = arr.filter(function (i) { return (i.name || '').toLowerCase().indexOf(term) !== -1; });
+      }
+      if (only) arr = arr.filter(function (i) { return i.gg > 0 && i.best_at === 'ggsel'; });
+      if (sortMode === 'discount') arr.sort(function (a, b) { return b.discount - a.discount; });
+      else if (sortMode === 'save') arr.sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
+      else if (sortMode === 'best') arr.sort(function (a, b) { return (a.best || 1e9) - (b.best || 1e9); });
+      else if (page === 'ggsel') arr.sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
+      view = arr;
+      shown = 0;
+      host.innerHTML = '';
+      append(PAGE);
+      var found = document.getElementById('found');
+      if (found) found.textContent = String(view.length);
+    }
+
+    function append(n) {
+      var chunk = view.slice(shown, shown + n);
+      if (chunk.length) host.insertAdjacentHTML('beforeend', chunk.map(cardHTML).join(''));
+      shown += chunk.length;
+      label();
+    }
+
+    function label() {
+      var left = view.length - shown;
+      btn.disabled = left <= 0;
+      btn.textContent = left > 0 ? 'Показать ещё ' + Math.min(PAGE, left) + ' · осталось ' + left
+                                 : 'Все игры показаны';
+    }
+
+    btn.addEventListener('click', function () { append(PAGE); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (e) {
+        if (e[0].isIntersecting && view.length - shown > 0) append(PAGE);
+      }, { rootMargin: '800px' }).observe(btn);
+    }
+
+    var q = document.getElementById('q');
+    var sort = document.getElementById('sort');
+    var onlyBtn = document.getElementById('only-deals');
+    var timer = null;
+    if (q) q.addEventListener('input', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        term = q.value.trim().toLowerCase();
+        if (!items) load().then(rebuild); else rebuild();
+      }, 180);
+    });
+    if (sort) sort.addEventListener('change', function () {
+      sortMode = sort.value;
+      if (!items) load().then(rebuild); else rebuild();
+    });
+    if (onlyBtn) onlyBtn.addEventListener('click', function () {
+      only = onlyBtn.classList.contains('on');
+      if (!items) load().then(rebuild); else rebuild();
+    });
+
+    // Первая порция уже в HTML; дальше рендерим сами, когда пользователь долистал.
+    load().then(function () {
+      view = base.slice();
+      shown = host.querySelectorAll('article.card').length;
+      label();
+    });
   })();
