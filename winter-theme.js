@@ -260,22 +260,137 @@
         .then(function (j) { feed = j; return j; });
     }
 
+    function extraItem(appid, details) {
+      details = details && typeof details === 'object' ? details : null;
+      var price = details && details.price_overview || {};
+      var discount = Math.max(0, Number(price.discount_percent || 0));
+      var isFree = !!(details && details.is_free);
+      var finalText = '';
+      var initialText = '';
+      if (isFree) {
+        finalText = 'Бесплатно';
+      } else if (price.final_formatted) {
+        finalText = price.final_formatted;
+        initialText = price.initial_formatted || '';
+      } else if (price.final != null && price.currency === 'RUB') {
+        finalText = Math.round(Number(price.final) / 100) + ' ₽';
+        if (price.initial != null) initialText = Math.round(Number(price.initial) / 100) + ' ₽';
+      }
+      return {
+        appid: String(appid),
+        name: details && details.name || ('Игра Steam #' + appid),
+        cover: details && (details.header_image || details.capsule_image) ||
+          ('https://cdn.akamai.steamstatic.com/steam/apps/' + encodeURIComponent(appid) + '/header.jpg'),
+        catalog: false,
+        detailsLoaded: !!(details && details.name),
+        discount: discount,
+        priceText: finalText || 'Цена не указана',
+        initialText: initialText,
+        isFree: isFree,
+        gg: null
+      };
+    }
+
+    function cachedExtra(appid) {
+      try {
+        var raw = localStorage.getItem('gd_wish_item_' + appid);
+        if (!raw) return null;
+        var saved = JSON.parse(raw);
+        if (!saved || !saved.item || !saved.item.detailsLoaded ||
+            !saved.ts || Date.now() - saved.ts > 30 * 60 * 1000) return null;
+        return saved.item;
+      } catch (e) { return null; }
+    }
+
+    function cacheExtra(appid, item) {
+      if (!item || !item.detailsLoaded) return;
+      try {
+        localStorage.setItem('gd_wish_item_' + appid,
+          JSON.stringify({ ts: Date.now(), item: item }));
+      } catch (e) {}
+    }
+
+    function fetchExtraDetails(appids) {
+      var result = {};
+      var pending = [];
+      appids.forEach(function (appid) {
+        var cached = cachedExtra(appid);
+        if (cached) result[String(appid)] = cached;
+        else pending.push(String(appid));
+      });
+      var cursor = 0;
+      var workers = Math.min(3, pending.length);
+      if (!workers) return Promise.resolve(result);
+
+      function worker() {
+        if (cursor >= pending.length) return Promise.resolve();
+        var appid = pending[cursor++];
+        var url = 'https://store.steampowered.com/api/appdetails/?appids=' +
+          encodeURIComponent(appid) + '&cc=ru&l=russian';
+        var parsed = null;
+        return proxyText(url, function (body) {
+          try { parsed = JSON.parse(body); }
+          catch (e) { throw new Error('Steam appdetails вернул не JSON для AppID ' + appid); }
+          var entry = parsed && parsed[String(appid)];
+          if (!entry || entry.success !== true || !entry.data || typeof entry.data !== 'object') {
+            throw new Error('Steam appdetails не вернул данные для AppID ' + appid);
+          }
+        }).then(function () {
+          var entry = parsed[String(appid)];
+          var item = extraItem(appid, entry.data);
+          result[String(appid)] = item;
+          cacheExtra(appid, item);
+        }).catch(function () {
+          // Даже если Steam не отдал метаданные, AppID останется отдельной карточкой,
+          // чтобы игра не потерялась из списка пользователя. Не кэшируем ошибку:
+          // при следующей загрузке попробуем получить название и обложку повторно.
+          result[String(appid)] = extraItem(appid, null);
+        }).then(worker);
+      }
+
+      var tasks = [];
+      for (var i = 0; i < workers; i++) tasks.push(worker());
+      return Promise.all(tasks).then(function () { return result; });
+    }
+
+    function pluralRu(value, one, few, many) {
+      var n = Math.abs(Number(value)) % 100;
+      var last = n % 10;
+      if (n > 10 && n < 20) return many;
+      if (last > 1 && last < 5) return few;
+      if (last === 1) return one;
+      return many;
+    }
+
     function card(item) {
       var appid = String(item.appid || '');
+      var extra = item.catalog === false;
       var cover = item.cover || ('assets/covers/' + encodeURIComponent(appid) + '.jpg');
-      var price = item.discount
-        ? '<div class="now">' + esc(item.steam) + ' ₽</div><div class="oldt"><s>' + esc(item.initial) +
-          ' ₽</s> <b class="off">−' + esc(item.discount) + '%</b></div>'
-        : '<div class="now">' + (item.steam ? esc(item.steam) + ' ₽' : 'нет в продаже') + '</div>';
-      var buy = item.gg
+      var price;
+      if (extra) {
+        price = '<div class="now">' + esc(item.priceText || 'Цена не указана') + '</div>';
+        if (Number(item.discount || 0) > 0 && item.initialText) {
+          price += '<div class="oldt"><s>' + esc(item.initialText) +
+            '</s> <b class="off">−' + esc(item.discount) + '%</b></div>';
+        }
+      } else {
+        price = item.discount
+          ? '<div class="now">' + esc(item.steam) + ' ₽</div><div class="oldt"><s>' + esc(item.initial) +
+            ' ₽</s> <b class="off">−' + esc(item.discount) + '%</b></div>'
+          : '<div class="now">' + (item.steam ? esc(item.steam) + ' ₽' : 'нет в продаже') + '</div>';
+      }
+      var buy = !extra && item.gg
         ? '<div class="store-label ggsel-label">GGSEL</div><a class="buy" href="https://ggsel.net/catalog/product/' +
           encodeURIComponent(item.gg_url || '') + '" target="_blank" rel="noopener">' + esc(item.gg) + ' ₽</a>'
         : '';
-      return '<article class="card" data-appid="' + esc(appid) + '" data-name="' +
+      var meta = extra
+        ? (item.detailsLoaded ? 'игра из Steam · вне каталога Game Deals' : 'игра из Steam · данные временно недоступны')
+        : 'из вишлиста Steam';
+      return '<article class="card' + (extra ? ' wish-extra-card' : '') + '" data-appid="' + esc(appid) + '" data-name="' +
         esc(String(item.name || '').toLowerCase()) + '">' +
         '<img class="cover" src="' + esc(cover) + '" alt="' + esc(item.name || '') + '" width="460" height="215" loading="lazy">' +
         '<div class="info"><div class="name">' + esc(item.name || 'Неизвестная игра') + '</div>' +
-        '<div class="meta">из вишлиста Steam</div></div>' +
+        '<div class="meta">' + meta + '</div></div>' +
         '<div class="price"><div class="store-label steam-label">STEAM</div>' + price +
         '<a class="steam-open" href="https://store.steampowered.com/app/' + encodeURIComponent(appid) +
         '/" target="_blank" rel="noopener noreferrer">Steam ↗</a></div>' +
@@ -294,23 +409,34 @@
         var map = {};
         (json.items || []).forEach(function (it) { map[String(it.appid)] = it; });
         var mine = ids.filter(function (x) { return map[x]; }).map(function (x) { return map[x]; });
+        var missing = ids.filter(function (x) { return !map[x]; });
         mine.sort(function (a, b) { return (b.discount || 0) - (a.discount || 0); });
-        if (!host) {
-          host = document.createElement('main');
-          host.className = 'catalog';
-          host.id = 'wish-result';
-          if (source) source.insertAdjacentElement('afterend', host);
-        }
-        host.innerHTML = mine.map(card).join('') ||
-          '<section class="empty-state"><div class="empty-emoji">🎮</div>' +
-          '<h3>Игры найдены, но совпадений пока нет</h3>' +
-          '<p>Steam вернул ' + ids.length + ' игр. В текущем каталоге скидок Game Deals пока нет совпадений.</p></section>';
-        if (source) source.style.display = 'none';
-        var discounted = mine.filter(function (it) { return Number(it.discount || 0) > 0; }).length;
-        var save = mine.reduce(function (acc, it) { return acc + Number(it.save || 0); }, 0);
-        say('Steam: ' + ids.length + ' игр. В каталоге Game Deals найдено ' + mine.length +
-          ', из них со скидкой ' + discounted + (save ? ' · экономия до ' + save + ' ₽' : '') +
-          '. Показаны совпадения с текущим каталогом.');
+        return fetchExtraDetails(missing).then(function (extrasById) {
+          var extras = missing.map(function (appid) { return extrasById[String(appid)]; }).filter(Boolean);
+          var all = mine.concat(extras);
+          if (!host) {
+            host = document.createElement('main');
+            host.className = 'catalog';
+            host.id = 'wish-result';
+            if (source) source.insertAdjacentElement('afterend', host);
+          }
+          host.innerHTML = all.map(card).join('') ||
+            '<section class="empty-state"><div class="empty-emoji">🎮</div>' +
+            '<h3>В публичном вишлисте нет игр</h3>' +
+            '<p>Steam не вернул ни одной игры.</p></section>';
+          if (source) source.style.display = 'none';
+          var discounted = mine.filter(function (it) { return Number(it.discount || 0) > 0; }).length;
+          var save = mine.reduce(function (acc, it) { return acc + Number(it.save || 0); }, 0);
+          var metadataFailed = extras.filter(function (it) { return !it.detailsLoaded; }).length;
+          say('Steam: ' + ids.length + ' ' + pluralRu(ids.length, 'игра', 'игры', 'игр') + '. В каталоге Game Deals найдено ' + mine.length +
+            ', из них со скидкой ' + discounted + '. Вне каталога показано ' + extras.length +
+            ' ' + pluralRu(extras.length, 'игра', 'игры', 'игр') +
+            '. Показаны все игры из вишлиста.' +
+            (save ? ' Экономия по предложениям каталога — до ' + save + ' ₽.' : '') +
+            (metadataFailed ? ' Для ' + metadataFailed + ' ' +
+              pluralRu(metadataFailed, 'игры', 'игр', 'игр') +
+              ' Steam временно не отдал название и обложку.' : ''));
+        });
       });
     }
 
