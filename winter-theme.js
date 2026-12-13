@@ -250,14 +250,28 @@
         });
     }
 
+    var feedLoadError = false;
+
     function loadFeed() {
       if (feed) return Promise.resolve(feed);
-      return fetch('deals.json?v=' + Date.now(), { cache: 'no-store' })
+      // Каталог — необязательное дополнение к Steam-вишлисту. Если deals.json
+      // не загрузился (например, временная ошибка GitHub Pages/сети), всё равно
+      // показываем полный список Steam, а игры считаем не сопоставленными с каталогом.
+      return timed('deals.json?v=' + Date.now(), 10000)
         .then(function (r) {
-          if (!r.ok) throw new Error('Не удалось загрузить каталог Game Deals.');
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' при загрузке deals.json');
           return r.json();
         })
-        .then(function (j) { feed = j; return j; });
+        .then(function (j) {
+          if (!j || !Array.isArray(j.items)) throw new Error('Некорректный deals.json');
+          feed = j;
+          return feed;
+        })
+        .catch(function (err) {
+          feedLoadError = true;
+          feed = { items: [] };
+          return feed;
+        });
     }
 
     function extraItem(appid, details) {
@@ -433,6 +447,7 @@
             ' ' + pluralRu(extras.length, 'игра', 'игры', 'игр') +
             '. Показаны все игры из вишлиста.' +
             (save ? ' Экономия по предложениям каталога — до ' + save + ' ₽.' : '') +
+            (feedLoadError ? ' Каталог Game Deals временно не загрузился — цены каталога пока не показаны.' : '') +
             (metadataFailed ? ' Для ' + metadataFailed + ' ' +
               pluralRu(metadataFailed, 'игры', 'игр', 'игр') +
               ' Steam временно не отдал название и обложку.' : ''));
