@@ -13,12 +13,12 @@
   }
 
   // Lightweight snow: a small number of GPU-friendly particles, no canvas or pointer effects.
-  if (!document.querySelector('.winter-snow')) {
+  if (!document.querySelector('.winter-snow') && !document.getElementById('snow')) {
     var snow = make('div', 'winter-snow');
     snow.setAttribute('aria-hidden', 'true');
     var smallScreen = window.matchMedia('(max-width: 640px)').matches;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var count = reducedMotion ? 0 : (smallScreen ? 38 : 82);
+    var count = reducedMotion ? 0 : (smallScreen ? 16 : 32);
     for (var i = 0; i < count; i++) {
       var flake = make('i', 'winter-flake', snow);
       flake.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
