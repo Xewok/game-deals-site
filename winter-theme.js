@@ -13,7 +13,7 @@
   }
 
   // Lightweight snow: a small number of GPU-friendly particles, no canvas or pointer effects.
-  if (!document.querySelector('.winter-snow') && !document.getElementById('snow')) {
+  if (!document.querySelector('.winter-snow')) {
     var snow = make('div', 'winter-snow');
     snow.setAttribute('aria-hidden', 'true');
     var smallScreen = window.matchMedia('(max-width: 640px)').matches;
