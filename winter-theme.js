@@ -808,3 +808,23 @@
   });
   updateVisibility();
 })();
+
+/* Game Deals: BFCache decorative suspension v1 */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  if (window.__gdBfcacheSuspensionInstalled) return;
+  window.__gdBfcacheSuspensionInstalled = true;
+
+  window.addEventListener('pagehide', function (event) {
+    if (!event.persisted) return;
+    root.classList.add('gd-bfcache-suspended');
+    void root.offsetHeight;
+  }, true);
+
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    root.classList.remove('gd-bfcache-suspended');
+  }, true);
+})();
