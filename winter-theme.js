@@ -608,7 +608,7 @@
   // и рендерим порциями, чтобы страница не тормозила на 340 карточках.
   (function () {
     var host = document.querySelector('.catalog[data-total]');
-    if (!host) return;
+    if (!host || host.getAttribute('data-virtualized') === '1') return;
     var total = parseInt(host.getAttribute('data-total') || '0', 10);
     if (!total) return;
     var page = host.getAttribute('data-page') || 'index';
@@ -747,3 +747,51 @@
       label();
     });
   })();
+
+/* Game Deals: back-to-top button */
+(function () {
+  'use strict';
+  if (!document.querySelector('.catalog') || document.getElementById('gd-back-to-top')) return;
+
+  var style = document.createElement('style');
+  style.id = 'gd-back-to-top-style';
+  style.textContent = [
+    '.gd-back-to-top{position:fixed;right:22px;bottom:22px;z-index:9999;display:inline-flex;'
+      + 'align-items:center;justify-content:center;gap:7px;padding:12px 17px;border-radius:999px;'
+      + 'border:1px solid rgba(168,232,255,.34);background:rgba(13,23,43,.94);color:#eaf6ff;'
+      + 'font:700 14px/1.2 inherit;letter-spacing:.01em;box-shadow:0 10px 28px rgba(0,0,0,.34);'
+      + 'backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;'
+      + 'opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);'
+      + 'transition:opacity .2s ease,transform .2s ease,visibility .2s ease}',
+    '.gd-back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}',
+    '.gd-back-to-top:hover{filter:brightness(1.13);border-color:rgba(168,232,255,.58)}',
+    '@media(max-width:640px){.gd-back-to-top{right:14px;bottom:14px;padding:11px 15px;font-size:13px}}',
+    '@media(prefers-reduced-motion:reduce){.gd-back-to-top{transition:none}}'
+  ].join('');
+  (document.head || document.documentElement).appendChild(style);
+
+  var button = document.createElement('button');
+  button.id = 'gd-back-to-top';
+  button.className = 'gd-back-to-top';
+  button.type = 'button';
+  button.textContent = '↑ Наверх';
+  button.setAttribute('aria-label', 'Прокрутить страницу наверх');
+  document.body.appendChild(button);
+
+  var pending = false;
+  function updateVisibility() {
+    pending = false;
+    button.classList.toggle('is-visible', (window.pageYOffset || 0) > 520);
+  }
+  window.addEventListener('scroll', function () {
+    if (pending) return;
+    pending = true;
+    window.requestAnimationFrame(updateVisibility);
+  }, { passive: true });
+  button.addEventListener('click', function () {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+  updateVisibility();
+})();
+
