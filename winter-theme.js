@@ -756,16 +756,22 @@
   var style = document.createElement('style');
   style.id = 'gd-back-to-top-style';
   style.textContent = [
-    '.gd-back-to-top{position:fixed;right:22px;bottom:22px;z-index:9999;display:inline-flex;'
-      + 'align-items:center;justify-content:center;gap:7px;padding:12px 17px;border-radius:999px;'
-      + 'border:1px solid rgba(168,232,255,.34);background:rgba(13,23,43,.94);color:#eaf6ff;'
-      + 'font:700 14px/1.2 inherit;letter-spacing:.01em;box-shadow:0 10px 28px rgba(0,0,0,.34);'
-      + 'backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;'
+    '.gd-back-to-top{position:fixed;right:24px;bottom:24px;z-index:9999;display:inline-flex;'
+      + 'align-items:center;justify-content:center;gap:9px;padding:7px 16px 7px 8px;border-radius:999px;'
+      + 'border:1px solid rgba(143,211,255,.58);background:linear-gradient(145deg,rgba(28,73,112,.98),rgba(12,27,51,.98));'
+      + 'color:#f1f8ff;font:700 13px/1.15 \'Segoe UI\',system-ui,sans-serif;letter-spacing:.02em;'
+      + 'box-shadow:0 10px 26px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.14);cursor:pointer;'
       + 'opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);'
-      + 'transition:opacity .2s ease,transform .2s ease,visibility .2s ease}',
+      + 'transition:opacity .18s ease,transform .18s ease,visibility .18s ease,border-color .18s ease,box-shadow .18s ease}',
+    '.gd-back-to-top__arrow{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;'
+      + 'background:linear-gradient(145deg,#9ae8ff,#63dfc0);color:#082238;font:900 23px/1 Arial,sans-serif;'
+      + 'box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}',
     '.gd-back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}',
-    '.gd-back-to-top:hover{filter:brightness(1.13);border-color:rgba(168,232,255,.58)}',
-    '@media(max-width:640px){.gd-back-to-top{right:14px;bottom:14px;padding:11px 15px;font-size:13px}}',
+    '.gd-back-to-top:hover{transform:translateY(-2px);border-color:rgba(173,233,255,.9);'
+      + 'box-shadow:0 14px 30px rgba(0,0,0,.38),0 0 18px rgba(89,199,255,.16),inset 0 1px 0 rgba(255,255,255,.18)}',
+    '.gd-back-to-top:active{transform:translateY(0) scale(.97)}',
+    '.gd-back-to-top:focus-visible{outline:2px solid #9ae8ff;outline-offset:3px}',
+    '@media(max-width:640px){.gd-back-to-top{right:14px;bottom:14px;padding:6px 13px 6px 7px;font-size:12px}.gd-back-to-top__arrow{width:29px;height:29px}}',
     '@media(prefers-reduced-motion:reduce){.gd-back-to-top{transition:none}}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
@@ -774,8 +780,9 @@
   button.id = 'gd-back-to-top';
   button.className = 'gd-back-to-top';
   button.type = 'button';
-  button.textContent = '↑ Наверх';
-  button.setAttribute('aria-label', 'Прокрутить страницу наверх');
+  button.innerHTML = '<span class="gd-back-to-top__arrow" aria-hidden="true">↑</span>' +
+    '<span class="gd-back-to-top__label">Наверх</span>';
+  button.setAttribute('aria-label', 'Мгновенно вернуться к началу каталога');
   document.body.appendChild(button);
 
   var pending = false;
@@ -789,9 +796,15 @@
     window.requestAnimationFrame(updateVisibility);
   }, { passive: true });
   button.addEventListener('click', function () {
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (typeof window.__gdScrollToTop === 'function') {
+      window.__gdScrollToTop();
+      return;
+    }
+    var root = document.documentElement;
+    var previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(function () { root.style.scrollBehavior = previousBehavior; });
   });
   updateVisibility();
 })();
-
