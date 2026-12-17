@@ -5,6 +5,24 @@
   var holidaySeason = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 10);
   root.setAttribute('data-season', holidaySeason ? 'holiday' : 'winter');
 
+  function comparisonFresh(item) {
+    return Number(item.comparison_until || 0) * 1000 > Date.now();
+  }
+
+  function savings(item) {
+    return comparisonFresh(item) ? Math.max(0, Number(item.comparison_delta_kopecks || 0)) / 100 : 0;
+  }
+
+  function ggHref(value) {
+    try {
+      var url = new URL(value, 'https://ggsel.net/catalog/product/');
+      if (url.origin === 'https://ggsel.net' && /^\/catalog\/product\/[\w-]+\/?$/.test(url.pathname)) {
+        return url.href;
+      }
+    } catch (e) {}
+    return '';
+  }
+
   function make(tag, className, parent) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -141,30 +159,17 @@
   // при возврате на неё, не дёргая перерисовку всей страницы.
   (function () {
     if (!document.querySelector('.catalog')) return;
-    var rub = function (v) { return v > 0 ? v + ' ₽' : ''; };
     function apply(data) {
-      if (!data || !data.items) return;
-      var changed = 0;
-      data.items.forEach(function (item) {
-        var card = document.querySelector('article.card[data-appid="' + item.appid + '"]');
-        if (!card) return;
-        var now = card.querySelector('.price .now');
-        var wasSteam = parseInt(card.getAttribute('data-steam-price') || '0', 10);
-        if (now && item.steam && item.steam !== wasSteam) {
-          now.textContent = rub(item.steam);
-          card.setAttribute('data-steam-price', item.steam);
-          changed += 1;
-        }
-        var buy = card.querySelector('.buywrap .buy');
-        var wasGg = parseInt(card.getAttribute('data-gg-price') || '0', 10);
-        if (buy && item.gg && item.gg !== wasGg) {
-          buy.textContent = rub(item.gg);
-          card.setAttribute('data-gg-price', item.gg);
-          changed += 1;
-        }
-      });
       var stamp = document.querySelector('.subtitle .upd');
-      if (changed && stamp && data.updated) stamp.textContent = 'данные на ' + data.updated;
+      var snapshot = Number(root.getAttribute('data-snapshot-at') || 0);
+      if (!data || !snapshot || !(data.snapshot_at > snapshot) || !stamp ||
+          document.getElementById('gd-new-snapshot')) return;
+      var refresh = document.createElement('button');
+      refresh.type = 'button';
+      refresh.id = 'gd-new-snapshot';
+      refresh.textContent = 'Открыть обновлённый каталог';
+      refresh.addEventListener('click', function () { location.reload(); });
+      stamp.insertAdjacentElement('afterend', refresh);
     }
     function load() {
       fetch('deals.json?v=' + Date.now(), { cache: 'no-store' })
@@ -393,9 +398,11 @@
             ' ₽</s> <b class="off">−' + esc(item.discount) + '%</b></div>'
           : '<div class="now">' + (item.steam ? esc(item.steam) + ' ₽' : 'нет в продаже') + '</div>';
       }
-      var buy = !extra && item.gg
-        ? '<div class="store-label ggsel-label">GGSEL</div><a class="buy" href="https://ggsel.net/catalog/product/' +
-          encodeURIComponent(item.gg_url || '') + '" target="_blank" rel="noopener">' + esc(item.gg) + ' ₽</a>'
+      var url = ggHref(item.gg_url || '');
+      var buy = !extra && item.gg && url
+        ? '<div class="store-label ggsel-label">GGSEL</div><a class="buy over" href="' +
+          esc(url) + '" target="_blank" rel="noopener">' + esc(item.gg) + ' ₽</a>' +
+          '<div class="hint">' + esc(item.kind || '') + '</div>'
         : '';
       var meta = extra
         ? (item.detailsLoaded ? 'игра из Steam · вне каталога Game Deals' : 'игра из Steam · данные временно недоступны')
@@ -411,7 +418,9 @@
         '<div class="buywrap">' + buy + '</div></article>';
     }
 
+    var summaryTimer;
     function show(id, data) {
+      clearTimeout(summaryTimer);
       var ids = idsFrom(data);
       if (!ids.length) {
         if (host) host.innerHTML = '';
@@ -440,17 +449,25 @@
             '<p>Steam не вернул ни одной игры.</p></section>';
           if (source) source.style.display = 'none';
           var discounted = mine.filter(function (it) { return Number(it.discount || 0) > 0; }).length;
-          var save = mine.reduce(function (acc, it) { return acc + Number(it.save || 0); }, 0);
           var metadataFailed = extras.filter(function (it) { return !it.detailsLoaded; }).length;
-          say('Steam: ' + ids.length + ' ' + pluralRu(ids.length, 'игра', 'игры', 'игр') + '. В каталоге Game Deals найдено ' + mine.length +
+          function updateSummary() {
+            var save = mine.reduce(function (acc, it) { return acc + savings(it); }, 0);
+            say('Steam: ' + ids.length + ' ' + pluralRu(ids.length, 'игра', 'игры', 'игр') + '. В каталоге Game Deals найдено ' + mine.length +
             ', из них со скидкой ' + discounted + '. Вне каталога показано ' + extras.length +
             ' ' + pluralRu(extras.length, 'игра', 'игры', 'игр') +
             '. Показаны все игры из вишлиста.' +
-            (save ? ' Экономия по предложениям каталога — до ' + save + ' ₽.' : '') +
+            (save ? ' Экономия по проверенным предложениям — до ' + save.toLocaleString('ru-RU') + ' ₽.' : '') +
             (feedLoadError ? ' Каталог Game Deals временно не загрузился — цены каталога пока не показаны.' : '') +
             (metadataFailed ? ' Для ' + metadataFailed + ' ' +
               pluralRu(metadataFailed, 'игры', 'игр', 'игр') +
               ' Steam временно не отдал название и обложку.' : ''));
+            var now = Date.now();
+            var next = Math.min.apply(null, mine.filter(comparisonFresh).map(function (item) {
+              return item.comparison_until * 1000;
+            }));
+            if (isFinite(next)) summaryTimer = setTimeout(updateSummary, Math.max(0, next - now));
+          }
+          updateSummary();
         });
       });
     }
@@ -640,19 +657,20 @@
             : '')
         : '<div class="now muted">' + (it.gg ? 'только ggsel' : 'нет в продаже') + '</div>';
       var buy = '';
-      if (it.gg) {
-        var cheaper = !it.steam || it.gg < it.steam;
+      var url = ggHref(it.gg_url || '');
+      if (it.gg && url) {
+        var cheaper = savings(it) > 0;
         buy = '<div class="store-label ggsel-label">GGSEL</div>' +
-          '<a class="buy' + (cheaper ? '' : ' over') + '" href="https://ggsel.net/catalog/product/' +
-          esc(it.gg_url) + '" target="_blank" rel="noopener">' + it.gg + ' ₽</a>' +
+          '<a class="buy' + (cheaper ? '' : ' over') + '" href="' +
+          esc(url) + '" target="_blank" rel="noopener">' + it.gg + ' ₽</a>' +
           (it.kind ? '<div class="hint">' + esc(it.kind) + '</div>' : '');
       }
       var meta = it.ends ? '<span class="ends">' + esc(it.ends) + '</span>' : '';
       return '<article class="card" data-appid="' + esc(it.appid) + '" data-name="' +
         esc((it.name || '').toLowerCase()) + '" data-discount="' + (it.discount || 0) +
-        '" data-save="' + (it.save || 0) + '" data-gg="' + (it.gg ? 1 : 0) +
+        '" data-save="' + savings(it) + '" data-gg="' + (savings(it) > 0 ? 1 : 0) +
         '" data-has-gg="' + (it.gg ? 1 : 0) + '" data-steam-price="' + (it.steam || 0) +
-        '" data-gg-price="' + (it.gg || 0) + '" data-best-price="' + (it.best || 0) + '">' +
+        '" data-gg-price="' + (it.gg || 0) + '" data-best-price="' + ((comparisonFresh(it) ? it.best : it.steam) || 0) + '">' +
         '<img class="cover" src="' + esc(it.cover) + '" alt="' + esc(it.name) +
         '" width="460" height="215" loading="lazy" decoding="async">' +
         '<div class="info"><div class="name">' + esc(it.name) + '</div>' +
@@ -673,8 +691,7 @@
             base = base.filter(function (i) { return i.discount >= 80; })
                        .sort(function (a, b) { return b.discount - a.discount; });
           } else if (page === 'ggsel') {
-            base = base.filter(function (i) { return i.gg > 0; })
-                       .sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
+            base.sort(function (a, b) { return savings(b) - savings(a); });
           }
           items = base;
           return items;
@@ -686,11 +703,13 @@
       if (term) {
         arr = arr.filter(function (i) { return (i.name || '').toLowerCase().indexOf(term) !== -1; });
       }
-      if (only) arr = arr.filter(function (i) { return i.gg > 0 && i.best_at === 'ggsel'; });
+      if (only || page === 'ggsel') arr = arr.filter(function (i) { return savings(i) > 0; });
       if (sortMode === 'discount') arr.sort(function (a, b) { return b.discount - a.discount; });
-      else if (sortMode === 'save') arr.sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
-      else if (sortMode === 'best') arr.sort(function (a, b) { return (a.best || 1e9) - (b.best || 1e9); });
-      else if (page === 'ggsel') arr.sort(function (a, b) { return (b.save || 0) - (a.save || 0); });
+      else if (sortMode === 'save' || page === 'ggsel') arr.sort(function (a, b) { return savings(b) - savings(a); });
+      else if (sortMode === 'best') arr.sort(function (a, b) {
+        return ((comparisonFresh(a) ? a.best : a.steam) || 1e9) -
+          ((comparisonFresh(b) ? b.best : b.steam) || 1e9);
+      });
       view = arr;
       shown = 0;
       host.innerHTML = '';
@@ -740,12 +759,7 @@
       if (!items) load().then(rebuild); else rebuild();
     });
 
-    // Первая порция уже в HTML; дальше рендерим сами, когда пользователь долистал.
-    load().then(function () {
-      view = base.slice();
-      shown = host.querySelectorAll('article.card').length;
-      label();
-    });
+    load().then(rebuild);
   })();
 
 /* Game Deals: back-to-top button */
