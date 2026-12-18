@@ -283,6 +283,7 @@
       details = details && typeof details === 'object' ? details : null;
       var price = details && details.price_overview || {};
       var discount = Math.max(0, Number(price.discount_percent || 0));
+      var coming = !!(details && details.release_date && details.release_date.coming_soon);
       var isFree = !!(details && details.is_free);
       var finalText = '';
       var initialText = '';
@@ -302,8 +303,8 @@
           ('https://cdn.akamai.steamstatic.com/steam/apps/' + encodeURIComponent(appid) + '/header.jpg'),
         catalog: false,
         detailsLoaded: !!(details && details.name),
-        discount: discount,
-        priceText: finalText || 'Цена не указана',
+        discount: coming ? 0 : discount,
+        priceText: coming ? 'Ещё не вышла' : finalText || 'Цена не указана',
         initialText: initialText,
         isFree: isFree,
         gg: null
@@ -312,7 +313,7 @@
 
     function cachedExtra(appid) {
       try {
-        var raw = localStorage.getItem('gd_wish_item_' + appid);
+        var raw = localStorage.getItem('gd_wish_item_v2_' + appid);
         if (!raw) return null;
         var saved = JSON.parse(raw);
         if (!saved || !saved.item || !saved.item.detailsLoaded ||
@@ -324,7 +325,7 @@
     function cacheExtra(appid, item) {
       if (!item || !item.detailsLoaded) return;
       try {
-        localStorage.setItem('gd_wish_item_' + appid,
+        localStorage.setItem('gd_wish_item_v2_' + appid,
           JSON.stringify({ ts: Date.now(), item: item }));
       } catch (e) {}
     }
@@ -347,6 +348,21 @@
         var url = 'https://store.steampowered.com/api/appdetails/?appids=' +
           encodeURIComponent(appid) + '&cc=ru&l=russian';
         var parsed = null;
+        if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+          return fetch('/api/wishlist-details?ids=' + encodeURIComponent(appid), {signal: AbortSignal.timeout(8000)})
+            .then(function (response) { if (!response.ok) throw new Error('Steam unavailable'); return response.json(); })
+            .then(function (data) {
+              var meta = data.items[0];
+              if (!meta) return;
+              var details = {name: meta.name, header_image: meta.cover, release_date: {coming_soon: meta.coming}};
+              if (meta.price != null) details.price_overview = {currency:'RUB',final:Math.round(meta.price*100),
+                initial:Math.round(meta.old*100),discount_percent:meta.discount};
+              result[appid] = extraItem(appid,details);
+              cacheExtra(appid,result[appid]);
+            }).catch(function () {}).finally(function () {
+              if (!result[appid]) result[appid] = extraItem(appid,null);
+            }).then(worker);
+        }
         return proxyText(url, function (body) {
           try { parsed = JSON.parse(body); }
           catch (e) { throw new Error('Steam appdetails вернул не JSON для AppID ' + appid); }
@@ -409,7 +425,7 @@
         : 'из вишлиста Steam';
       return '<article class="card' + (extra ? ' wish-extra-card' : '') + '" data-appid="' + esc(appid) + '" data-name="' +
         esc(String(item.name || '').toLowerCase()) + '">' +
-        '<img class="cover" src="' + esc(cover) + '" alt="' + esc(item.name || '') + '" width="460" height="215" loading="lazy">' +
+        '<img class="cover" data-appid="' + esc(appid) + '" src="' + esc(cover) + '" alt="' + esc(item.name || '') + '" width="460" height="215" loading="lazy">' +
         '<div class="info"><div class="name">' + esc(item.name || 'Неизвестная игра') + '</div>' +
         '<div class="meta">' + meta + '</div></div>' +
         '<div class="price"><div class="store-label steam-label">STEAM</div>' + price +
