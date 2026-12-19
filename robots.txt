@@ -1,3 +1,1 @@
 User-agent: *
-Allow: /
-Sitemap: https://xewok.github.io/game-deals-site/sitemap.xml
